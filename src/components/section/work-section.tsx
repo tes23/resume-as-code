@@ -35,8 +35,8 @@ export default function WorkSection() {
     <Accordion type="single" collapsible className="w-full grid gap-6">
       {DATA.work.map((work) => (
         <AccordionItem
-          key={work.company}
-          value={work.company}
+          key={work.company + work.title}
+          value={work.company + work.title}
           className="w-full border-b-0 grid gap-2"
         >
           <AccordionTrigger className="hover:no-underline p-0 cursor-pointer transition-colors rounded-none group [&>svg]:hidden">
@@ -77,7 +77,11 @@ export default function WorkSection() {
             </div>
           </AccordionTrigger>
           <AccordionContent className="p-0 ml-13 text-xs sm:text-sm text-muted-foreground">
-            {work.description}
+            <ul className="list-disc pl-4 space-y-1.5 marker:text-muted-foreground/60">
+              {work.description.map((d, i) => (
+                <li key={i} className={d.startsWith("Tech:") ? "italic" : ""}>{d}</li>
+              ))}
+            </ul>
           </AccordionContent>
         </AccordionItem>
       ))}

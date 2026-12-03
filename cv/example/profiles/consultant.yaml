@@ -1,0 +1,15 @@
+# A second variant with its own summary, a different order and one role hidden.
+id: consultant
+label: Delivery Lead
+file_prefix: Elena_Everhart_Delivery_Lead_CV
+headline: Technical Delivery Lead
+tagline: Platform migrations and delivery for logistics and payments
+summary: >
+  I help teams deliver platform migrations without stopping the business.
+  I have led payment and pricing migrations, set up service-level objectives and on-call,
+  and coordinated engineering, operations and data teams.
+engagements: [payments, pricing, observability]
+sections: [summary, engagements, experience, skills, education, languages]
+hide_roles: [fernhill-dev]
+photo: [false]
+max_pages: 2

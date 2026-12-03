@@ -3,6 +3,11 @@ import Layout from "@/layouts/Layout.astro";
 import BlogList from "@/components/BlogList";
 import { getCollection } from "astro:content";
 import { paginate, normalizePage } from "@/lib/pagination";
+import { DATA } from "@/data/resume";
+import { url } from "@/lib/url";
+
+// website.blog: false in cv.yaml: /blog only redirects to the home page.
+if (!DATA.blog) return Astro.redirect(url("/"));
 
 const PAGE_SIZE = 5;
 
