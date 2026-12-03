@@ -3,9 +3,10 @@ export const CONFIG = {
   // Site Settings
   // ---------------------------------------------------------------------------
   site: {
-    url: "https://alexmercer.dev",
+    // Fallback site URL. The build uses SITE_URL, then person.site_url from cv.yaml, then this value.
+    url: "https://example.com",
     locale: "en_US",
-    twitterHandle: "@alexmercer_dev",
+    twitterHandle: "",
   },
 
   // ---------------------------------------------------------------------------

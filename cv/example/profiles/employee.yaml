@@ -1,0 +1,14 @@
+# A CV variant. `pnpm cv` builds one PDF per profile, with and without photo.
+id: employee
+label: Engineering Manager
+file_prefix: Elena_Everhart_Engineering_Manager_CV
+headline: Engineering Manager
+tagline: Platform teams, delivery and developer experience
+# Order and selection of the "Selected engagements" items (ids from cv.yaml).
+engagements: [pricing, observability, hiring, payments]
+# Order and selection of the CV sections.
+sections: [summary, engagements, experience, skills, education, languages]
+# Role ids from cv.yaml to leave out of this variant.
+hide_roles: []
+photo: [false, true]
+max_pages: 2

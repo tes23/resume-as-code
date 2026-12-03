@@ -9,6 +9,8 @@ import { mdxComponents } from "@/mdx-components";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export async function getStaticPaths() {
+  // website.blog: false in cv.yaml builds no blog pages.
+  if (!DATA.blog) return [];
   const posts = await getCollection("blog");
   const sortedPosts = [...posts].sort((a, b) => {
     if (new Date(a.data.publishedAt) > new Date(b.data.publishedAt)) return -1;

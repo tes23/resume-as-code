@@ -1,0 +1,73 @@
+// Shape of src/data/cv.generated.json, written by scripts/build-cv.cjs (buildSiteData).
+// Declared here so type checking does not depend on what a particular cv.yaml contains.
+
+export interface CvWork {
+  company: string;
+  href: string;
+  badges: string[];
+  location: string;
+  title: string;
+  logoUrl: string;
+  start: string;
+  end: string | null;
+  description: string[];
+}
+
+export interface CvEducation {
+  school: string;
+  href: string;
+  degree: string;
+  logoUrl: string;
+  start: string;
+  end: string;
+}
+
+export interface CvProject {
+  title: string;
+  href: string;
+  dates: string;
+  active: boolean;
+  description: string;
+  technologies: string[];
+  links: { type: string; href: string }[];
+  image: string;
+  video: string;
+}
+
+export interface CvHackathon {
+  title: string;
+  dates: string;
+  location: string;
+  description: string;
+  image: string;
+  win: string;
+  links: { title: string; href: string }[];
+}
+
+export interface CvSiteData {
+  person: {
+    name: string;
+    headline: string;
+    location: string;
+    email: string;
+    linkedin: string;
+    siteUrl: string;
+    heroText: string;
+    contactText: string;
+    avatar: string;
+    avatarStyle: "circle" | "cutout";
+  };
+  summary: string[];
+  work: CvWork[];
+  education: CvEducation[];
+  skillBadges: string[];
+  skillGroups: [string, string][];
+  languages: string;
+  website: {
+    blog: boolean;
+    social: { name: string; url: string; navbar: boolean }[];
+    projects: CvProject[];
+    hackathons: { heading: string; text: string; items: CvHackathon[] };
+    photos: { heading: string; items: { src: string; alt: string }[] };
+  };
+}

@@ -100,6 +100,16 @@ const sectionComponents: Record<string, React.ReactNode> = {
             </BlurFade>
           ))}
         </div>
+        {DATA.skillGroups.length > 0 && (
+          <dl className="grid gap-2 text-sm">
+            {DATA.skillGroups.map(([k, v]) => (
+              <div key={k}>
+                <dt className="inline font-semibold">{k}: </dt>
+                <dd className="inline text-muted-foreground">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
     </section>
   ),
@@ -152,10 +162,21 @@ export default function HomePage() {
               />
             </div>
             <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2">
-              <Avatar className="size-24 md:size-32 border rounded-full shadow-lg ring-4 ring-muted">
-                <AvatarImage alt={DATA.name} src={url(DATA.avatarUrl)} />
-                <AvatarFallback>{DATA.initials}</AvatarFallback>
-              </Avatar>
+              {DATA.avatarStyle === "cutout" && DATA.avatarUrl ? (
+                // Transparent cut-out: no overflow clipping, so the hair can pop out of the circle.
+                <div className="relative size-24 shrink-0 md:size-32">
+                  <img
+                    alt={DATA.name}
+                    src={url(DATA.avatarUrl)}
+                    className="absolute bottom-0 left-1/2 h-auto w-[104%] max-w-none -translate-x-1/2 drop-shadow-lg"
+                  />
+                </div>
+              ) : (
+                <Avatar className="size-24 md:size-32 border rounded-full shadow-lg ring-4 ring-muted">
+                  {DATA.avatarUrl && <AvatarImage alt={DATA.name} src={url(DATA.avatarUrl)} />}
+                  <AvatarFallback>{DATA.initials}</AvatarFallback>
+                </Avatar>
+              )}
             </BlurFade>
           </div>
         </div>
