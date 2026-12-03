@@ -1,6 +1,7 @@
 import BlurFade from "@/components/magicui/blur-fade";
 import { ChevronRight } from "lucide-react";
 import { url } from "@/lib/url";
+import { blogPageHref } from "@/lib/pagination";
 
 const BLUR_FADE_DELAY = 0.04;
 
@@ -84,7 +85,7 @@ export default function BlogList({ posts, allPostsCount, pagination, pageSize }:
                 <div className="flex gap-2 sm:justify-end">
                   {pagination.hasPreviousPage ? (
                     <a
-                      href={url(`/blog?page=${pagination.page - 1}`)}
+                      href={url(blogPageHref(pagination.page - 1))}
                       className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       Previous
@@ -96,7 +97,7 @@ export default function BlogList({ posts, allPostsCount, pagination, pageSize }:
                   )}
                   {pagination.hasNextPage ? (
                     <a
-                      href={url(`/blog?page=${pagination.page + 1}`)}
+                      href={url(blogPageHref(pagination.page + 1))}
                       className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       Next
