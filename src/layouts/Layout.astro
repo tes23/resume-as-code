@@ -4,6 +4,7 @@ import { DATA } from "@/data/resume";
 import { CONFIG } from "@/data/config";
 import NavbarIsland from "@/components/NavbarIsland";
 import { FlickeringGrid } from "@/components/magicui/flickering-grid";
+import { absoluteUrl, url } from "@/lib/url";
 
 interface Props {
   title?: string;
@@ -22,11 +23,7 @@ const {
 const pageTitle = title
   ? CONFIG.seo.titleTemplate.replace("%s", title).replace("%n", DATA.name)
   : DATA.name;
-const ogImage = image
-  ? image.startsWith("http")
-    ? image
-    : `${CONFIG.site.url}${image}`
-  : `${CONFIG.site.url}${DATA.ogImage}`;
+const ogImage = absoluteUrl(image ?? DATA.ogImage);
 
 const { light, dark, radius } = CONFIG.theme;
 const { baseFontSize } = CONFIG.typography;
@@ -107,8 +104,8 @@ const { baseFontSize } = CONFIG.typography;
     ></style>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" href={url("/favicon.ico")} sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
 
     <!-- Primary meta -->
     <title>{pageTitle}</title>
@@ -117,6 +114,7 @@ const { baseFontSize } = CONFIG.typography;
 
     <!-- Robots -->
     <meta name="robots" content={CONFIG.seo.robots} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       name="googlebot"
       content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"

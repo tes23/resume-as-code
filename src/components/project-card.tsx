@@ -4,7 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
-import Markdown from "react-markdown";
+import Markdown, { defaultUrlTransform } from "react-markdown";
+import { url } from "@/lib/url";
 
 function ProjectImage({ src, alt }: { src: string; alt: string }) {
   const [imageError, setImageError] = useState(false);
@@ -15,7 +16,7 @@ function ProjectImage({ src, alt }: { src: string; alt: string }) {
 
   return (
     <img
-      src={src}
+      src={url(src)}
       alt={alt}
       className="w-full h-48 object-cover"
       onError={() => setImageError(true)}
@@ -66,7 +67,7 @@ export function ProjectCard({
         >
           {video ? (
             <video
-              src={video}
+              src={url(video)}
               autoPlay
               loop
               muted
@@ -118,7 +119,7 @@ export function ProjectCard({
           </a>
         </div>
         <div className="text-xs flex-1 prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
-          <Markdown>{description}</Markdown>
+          <Markdown urlTransform={(href) => url(defaultUrlTransform(href))}>{description}</Markdown>
         </div>
         {tags && tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-auto">
