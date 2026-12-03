@@ -31,7 +31,8 @@ export const CONFIG = {
   // Blog Settings
   // ---------------------------------------------------------------------------
   blog: {
-    postsPerPage: 10,
+    // Posts per blog list page. Page 1 is /blog, later pages are /blog/page/2/ and so on.
+    postsPerPage: 5,
   },
 
   // ---------------------------------------------------------------------------

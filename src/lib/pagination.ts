@@ -57,15 +57,7 @@ export function getPaginationMeta(
   };
 }
 
-export function normalizePage(page: number | string | undefined, maxPage: number): number {
-  if (typeof page === "string") {
-    const parsed = parseInt(page, 10);
-    if (isNaN(parsed) || parsed < 1) return 1;
-    return Math.min(parsed, maxPage);
-  }
-  if (typeof page === "number") {
-    if (page < 1) return 1;
-    return Math.min(page, maxPage);
-  }
-  return 1;
+/** Path of a blog list page: page 1 is /blog, later pages are /blog/page/<n>. Wrap it in url() for links. */
+export function blogPageHref(page: number): string {
+  return page <= 1 ? "/blog" : `/blog/page/${page}`;
 }

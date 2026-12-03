@@ -1,0 +1,25 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import BlogList from "@/components/BlogList";
+import { DATA } from "@/data/resume";
+import { getBlogPages } from "@/lib/blog";
+
+// Blog list pages 2, 3, ... as static pages (/blog/page/2/). Page 1 is /blog.
+export async function getStaticPaths() {
+  if (!DATA.blog) return [];
+  const pages = await getBlogPages();
+  return pages.slice(1).map((page) => ({ params: { page: String(page.pagination.page) }, props: page }));
+}
+
+const { posts, totalPosts, pagination, pageSize } = Astro.props;
+---
+
+<Layout title={`Blog, page ${pagination.page}`} description="Thoughts on software development, life, and more.">
+  <BlogList
+    client:load
+    posts={posts}
+    allPostsCount={totalPosts}
+    pagination={pagination}
+    pageSize={pageSize}
+  />
+</Layout>
