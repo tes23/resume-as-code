@@ -1,7 +1,7 @@
 {
   "name": "resume-as-code",
   "type": "module",
-  "description": "Starfolio - Create a personal or professional portfolio site just from a single config file. Built with Astro.",
+  "description": "Your CV as code: one YAML file generates a personal website and ATS-friendly PDF CVs. Built with Astro.",
   "author": "tes23",
   "version": "0.0.1",
   "packageManager": "pnpm@12.21.0",
