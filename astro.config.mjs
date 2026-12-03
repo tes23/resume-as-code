@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
@@ -19,12 +18,17 @@ const prettyCodeOptions = {
   keepBackground: false,
 };
 
+// Where the site is served. GitHub Actions sets both for GitHub Pages
+// (for example https://<user>.github.io and /<repo>). Locally the defaults
+// are the URL in src/data/config.ts and the root path.
+const SITE_URL = process.env.SITE_URL || CONFIG.site.url;
+const SITE_BASE = process.env.SITE_BASE || '/';
+
 // https://astro.build/config
 export default defineConfig({
-  site: CONFIG.site.url,
-  output: 'server',
-
-  adapter: cloudflare(),
+  site: SITE_URL,
+  base: SITE_BASE,
+  output: 'static',
 
   vite: {
     plugins: [tailwindcss()],

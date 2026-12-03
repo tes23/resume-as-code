@@ -31,7 +31,7 @@ A developer portfolio template that doesn't make you hunt through twenty compone
 - **Type-safe** - TypeScript throughout, including your resume data
 - **Variable fonts** - swap fonts in seconds via Fontsource
 - **Responsive design** - mobile-first, looks great everywhere
-- **Cloudflare Pages adapter** - pre-configured, swappable for Vercel / Netlify / Node
+- **GitHub Pages ready** - static output and a GitHub Actions workflow that tests, builds and deploys
 
 ## Three files, one portfolio
 
@@ -47,7 +47,7 @@ A developer portfolio template that doesn't make you hunt through twenty compone
 - [React](https://react.dev) - interactive islands
 - [Tailwind CSS v4](https://tailwindcss.com) - styling
 - [shadcn/ui](https://ui.shadcn.com) - UI components
-- [Cloudflare Pages](https://pages.cloudflare.com) - deployment adapter (swappable)
+- [GitHub Pages](https://pages.github.com) - hosting, deployed by GitHub Actions
 - [pnpm](https://pnpm.io) - package manager
 
 ## Quick start
@@ -162,14 +162,16 @@ You need both a sans and a mono font. The mono font (`--font-mono`) is used for 
 | `pnpm dev` | Start dev server at `localhost:4321` |
 | `pnpm build` | Build for production |
 | `pnpm preview` | Preview production build locally |
+| `pnpm test` | Run the unit tests |
+| `pnpm check:dist` | Check the links in the built `dist/` folder |
 
 ## Deployment
 
-Pre-configured for **Cloudflare Workers or Pages** via `@astrojs/cloudflare`. Run `pnpm build` and deploy the `dist/` folder.
+The site is fully static. `pnpm build` writes it to `dist/`, which any static host can serve.
 
-To use a different host, swap the adapter in `astro.config.mjs` - see [Astro adapters](https://docs.astro.build/en/guides/deploy/).
+**GitHub Pages:** in the repository settings, set Pages > Source to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` tests and builds every pull request, and deploys `main` to `https://<owner>.github.io/<repo>/`.
 
-Starfolio works with any Astro-supported deploy target: **Vercel**, **Netlify**, **Cloudflare Pages**, **GitHub Pages**, **Node**, or static hosting.
+**Base path:** `SITE_URL` and `SITE_BASE` set where the site is served. The workflow sets them for GitHub Pages. Locally they default to the URL in `src/data/config.ts` and `/`. For a custom domain, set the repository variables `SITE_URL` (for example `https://example.com`) and `SITE_BASE` (`/`). In components, wrap internal paths in `url()` from `src/lib/url.ts` so they work under any base path.
 
 ## Project structure
 
