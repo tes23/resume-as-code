@@ -8,11 +8,8 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?logo=shadcnui&logoColor=white)](https://ui.shadcn.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/webrating/starfolio)
 
-[**Live Demo**](https://astro-portfolio-template.stackrater.io) · [Report Bug](https://github.com/webrating/starfolio/issues) · [Request Feature](https://github.com/webrating/starfolio/issues)
-
-![Starfolio preview](./public/starfolio-preview.png)
+[Report Bug](https://github.com/tes23/resume-as-code/issues) · [Request Feature](https://github.com/tes23/resume-as-code/issues)
 
 </div>
 
@@ -58,8 +55,8 @@ A developer portfolio template that doesn't make you hunt through twenty compone
 **Prerequisites:** Node.js >= 22.12.0, pnpm
 
 ```bash
-git clone https://github.com/webrating/starfolio
-cd starfolio
+git clone https://github.com/tes23/resume-as-code
+cd resume-as-code
 pnpm install
 pnpm dev
 ```

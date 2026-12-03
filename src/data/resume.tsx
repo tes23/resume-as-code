@@ -21,7 +21,7 @@ export const DATA = {
     "Full-stack engineer turned indie founder. I love building developer tools, fast UIs, and products people actually use.",
   summary:
     "In early 2023, I left a senior engineering role to go all-in on building my own SaaS products. Before that, [I completed a double degree in computer science and business](/#education), [interned at companies like Stripe and Cloudflare](/#work), and [competed in 18+ hackathons](/#hackathons). I also spent a summer in San Francisco as part of a founder residency focused on shipping fast and finding early customers.",
-  avatarUrl: "/picofme.png",
+  avatarUrl: "/avatar.png",
   ogImage: "/og_image.png",
   sections: {
     about: { order: 1, enabled: true, heading: "About" },
@@ -248,7 +248,7 @@ export const DATA = {
           icon: <Icons.globe className="size-3" />,
         },
       ],
-      image: "/example-website.webp",
+      image: "/project-placeholder.png",
       video: "",
     },
     {
@@ -308,7 +308,7 @@ export const DATA = {
           icon: <Icons.github className="size-3" />,
         },
       ],
-      image: "/example-website.png",
+      image: "/project-placeholder.png",
       video: "",
     },
     {
