@@ -81,3 +81,15 @@ pnpm cv:restore --identity ~/age-keys/cv.key            # into an empty cv/priva
 ```
 
 `cv/vault/` can be its own git repository with a private remote: it only ever holds the encrypted file. Backups need `age` and GNU tar (macOS: `brew install age gnu-tar`). Add a second recipient line, for example an offline backup key, so that losing one key does not lock you out.
+
+## Leak check
+
+List words that must never appear in the public repository in `cv/private/check-leaks.txt`, one per line: your name, employers, e-mail, phone number, customer names. Lines starting with `#` are comments. Matching ignores case.
+
+```bash
+pnpm hooks:install          # once: check every commit (staged files and the message)
+pnpm check:leaks            # check the whole working tree
+pnpm check:leaks:history    # check every commit on branches, tags and remote branches
+```
+
+Matches are shown as file and line, never the word itself. Without a word list the check does nothing. `CV_LEAK_WORDLIST` points to a list somewhere else.
