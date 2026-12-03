@@ -1,8 +1,8 @@
 {
-  "name": "starfolio",
+  "name": "resume-as-code",
   "type": "module",
   "description": "Starfolio - Create a personal or professional portfolio site just from a single config file. Built with Astro.",
-  "author": "websiterating",
+  "author": "tes23",
   "version": "0.0.1",
   "engines": {
     "node": ">=22.12.0"

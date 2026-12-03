@@ -30,3 +30,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# private CV data and generated CV output
+cv/private/
+cv/vault/
+cv/dist/
