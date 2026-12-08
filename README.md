@@ -18,13 +18,13 @@ Your real data stays private, the template stays public.
   <img src="docs/cv-preview.png" alt="A page of the example PDF CV" width="30%">
 </p>
 
-The example shows Elena Everhart, a fictional person. Every name, company and link in it is made up.
+The example shows Elena Everhart, a fictional person. Every name, company and link in it is made up, and the portrait is AI-generated.
 
 ## What you get
 
 - **One source of truth:** `cv.yaml` holds your profile, experience, skills, education and the website-only content.
 - **A personal website:** Astro, React and Tailwind CSS, light and dark mode, an optional MDX blog, Open Graph tags and a sitemap.
-- **PDF CVs:** one per profile, with and without photo. Real, selectable text in a single column, so applicant tracking systems can read it. Each profile can reorder, shorten and hide content, and the build warns when a CV is longer than its page limit.
+- **PDF CVs:** one per profile, with a photo, without one, or both. Real, selectable text in a single column, so applicant tracking systems can read it. Each profile can reorder, shorten and hide content, and the build warns when a CV is longer than its page limit.
 - **A master CV** in Markdown with everything in one place.
 - **Private by design:** your data lives in `cv/private/`, which git ignores. The public repository only has the fictional example. The website gets only what it shows, so your phone number stays in the PDFs.
 - **A leak check:** a git hook blocks commits that contain words from your private list, such as your name or employers.
@@ -43,7 +43,7 @@ The build reads the first folder that has a `cv.yaml`: `$CV_DIR`, then `cv/priva
 
 ## Quick start
 
-**Prerequisites:** Node.js 22.12 or newer and [pnpm](https://pnpm.io).
+**Prerequisites:** Node.js 22.12 or newer (`pnpm test` needs 22.18 or newer) and [pnpm](https://pnpm.io).
 
 ```bash
 git clone https://github.com/tes23/resume-as-code
@@ -70,7 +70,7 @@ $EDITOR cv/private/check-leaks.txt
 pnpm hooks:install
 ```
 
-The full guide to `cv.yaml`, profiles, the leak check and the encrypted backup is in [cv/README.md](cv/README.md).
+The full guide to `cv.yaml`, profiles, [photos](cv/README.md#photos), the leak check and the encrypted backup is in [cv/README.md](cv/README.md).
 
 ## Customising
 
@@ -95,6 +95,8 @@ title: "Your post title"
 publishedAt: "2025-01-01"
 summary: "One line shown in the post list."
 image: "https://..."   # optional cover image
+updatedAt: "2025-02-01" # optional
+author: "Your name"     # optional
 ---
 ```
 
@@ -120,7 +122,7 @@ image: "https://..."   # optional cover image
 
 The site is fully static. `pnpm build` writes it to `dist/`, which any static host can serve.
 
-**The example on GitHub Pages:** in the repository settings, set Pages > Source to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` deploys `main` to `https://<owner>.github.io/<repo>/`. GitHub Actions never sees `cv/private/`, so this always shows the example.
+**The example on GitHub Pages:** in the repository settings, set Pages > Source to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` deploys `main` to `https://<owner>.github.io/<repo>/`. GitHub Actions never sees `cv/private/`, so this always shows the example. For a custom domain, set the repository variables `SITE_URL` and `SITE_BASE`.
 
 **Your own site:** build it on your machine, where `cv/private/` exists, and upload `dist/` to your host. The canonical URL comes from `person.site_url` in `cv.yaml`. Override it with `SITE_URL`, and set `SITE_BASE` when the site is served from a sub-path.
 
@@ -151,6 +153,8 @@ src/
 ├── data/                 resume.tsx (maps the generated data), config.ts, cv-types.ts
 ├── components/           UI components
 ├── content/blog/         MDX blog posts
+├── layouts/              page layout and meta tags
+├── styles/               global.css: Tailwind and fonts
 ├── lib/                  url(), pagination and blog helpers
 └── pages/                home page, blog list and posts
 tests/                    unit tests (node --test)
