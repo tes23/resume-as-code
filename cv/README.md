@@ -28,7 +28,7 @@ pnpm dev                                             # preview the site
 | Website data | `src/data/cv.generated.json` | Read by `src/data/resume.tsx`. Generated, not committed. |
 | Website images | `public/_cv/` | Copy of `<source>/public/`. Generated, not committed. |
 | Master CV | `cv/dist/master-cv.md` | Everything in `cv.yaml` in one readable Markdown file |
-| PDF CVs | `cv/dist/*.pdf` | One per profile in `<source>/profiles/`, with and without photo |
+| PDF CVs | `cv/dist/*.pdf` | One per profile in `<source>/profiles/`, with and/or without photo |
 
 * `pnpm cv --site` builds only the website data and the master CV (no browser needed). `pnpm dev` and `pnpm build` run it first.
 * `pnpm cv --only employee` builds the PDFs of one profile.
@@ -41,8 +41,10 @@ pnpm dev                                             # preview the site
 cv/private/                  (or cv/example/)
 ├── cv.yaml                  all content
 ├── profiles/*.yaml          CV variants
-├── assets/photo-cutout.png  photo for the PDFs (transparent PNG)
-└── public/                  images for the website, referenced as "/name.png" in cv.yaml
+├── assets/photo-cutout.png  photo for the PDFs (transparent PNG, see Photos)
+├── public/                  images for the website, referenced as "/name.png" in cv.yaml
+├── check-leaks.txt          optional, see Leak check
+└── age-recipients.txt       optional, see Encrypted backup
 ```
 
 ## What goes where in `cv.yaml`
@@ -52,7 +54,7 @@ cv/private/                  (or cv/example/)
 * `person`: name, headline, tagline, contact details, `site_url`, the website texts and the avatar (`avatar_style: circle` or `cutout`).
 * `summary`: paragraphs for the website and the CVs. Markdown links work on the website and become plain text in the PDFs.
 * `engagements`: the "Selected engagements" block. `text` is the full version, `cv_text` the short one for the PDFs.
-* `experience`: employers (`org`, `period_text`, `note`, `logo`) with `roles`. Per role:
+* `experience`: employers (`org`, `location`, `period_text`, `note`, `href`, `logo`) with `roles`. `qualifier` adds a label such as "agency" in the PDFs, `full_note` is a longer note for the master CV. Per role:
   * `bullets`: the full text, used on the website and in the master CV.
   * `cv_bullets`: the condensed text for the PDFs. If absent, `bullets` is used. `[[Tech: ...]]` renders as a grey inline note.
   * `tech`: technology line.
@@ -63,9 +65,28 @@ cv/private/                  (or cv/example/)
 * `ai_projects` (optional): a free section for the master CV with `heading`, `items` (`title`, `text`) and `todo`.
 * `website` (optional): `blog`, extra `social` links, `projects`, `hackathons` and `photos`. A website section without data is hidden. `blog` defaults to off.
 
+## Photos
+
+The website and the PDFs use separate files:
+
+| File | Used by |
+|---|---|
+| `public/<name>`, set in `person.avatar` | the website |
+| `assets/photo-cutout.png` | the PDFs with a photo |
+
+On the website, `avatar_style: circle` crops any square photo into a circle. `avatar_style: cutout` shows the image as it is, so you can let the hair overlap the circle. The PDFs always show the file as it is, so `photo-cutout.png` needs the cut-out format:
+
+* 520 × 600 pixels (or the same ratio) with a transparent surround. `photo-cutout.png` must be a PNG, the website image can also be a WebP.
+* A circle as wide as the image, touching the bottom edge. The photo background is part of the image, inside this circle.
+* The 80 pixels above the circle are transparent, except for what should stick out, for example hair.
+
+`cv/example/` shows both files. The website photo sits to the right of the text and the PDF photo to the left of the name, so the example mirrors the PDF copy to make the person face the text in both.
+
 ## Creating a CV variant
 
 Copy a file in `profiles/`, change `id`, `file_prefix`, `headline`, `tagline`, and optionally `summary`, the order of `engagements`, `sections` and `hide_roles`. Run `pnpm cv`.
+
+`photo` chooses the PDFs to build: `[false]` without photo (the default), `[true]` with photo, `[false, true]` both. The file with a photo gets the `_photo` suffix. `max_pages` sets the page limit.
 
 A profile can only reorder and select. To word something differently in one variant, use that profile's `summary`, or add the wording to `cv.yaml` and choose with `hide_roles`.
 
@@ -74,6 +95,7 @@ A profile can only reorder and select. To word something differently in one vari
 `cv/private/` never goes to git as plain text. To keep an off-machine copy, encrypt it with [age](https://age-encryption.org):
 
 ```bash
+mkdir -p ~/age-keys
 age-keygen -o ~/age-keys/cv.key                         # keep the secret key outside the repository
 age-keygen -y ~/age-keys/cv.key > cv/private/age-recipients.txt
 pnpm cv:backup                                          # writes cv/vault/cv-private.tar.gz.age if anything changed
@@ -92,4 +114,4 @@ pnpm check:leaks            # check the whole working tree
 pnpm check:leaks:history    # check every commit on branches, tags and remote branches
 ```
 
-Matches are shown as file and line, never the word itself. Without a word list the check does nothing. `CV_LEAK_WORDLIST` points to a list somewhere else.
+An existing git hook is not overwritten: the installer prints the line to add to it. Matches are shown as file and line, never the word itself. Without a word list the check does nothing. `CV_LEAK_WORDLIST` points to a list somewhere else.
