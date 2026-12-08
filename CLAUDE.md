@@ -17,3 +17,4 @@ All personal content comes from one folder: `cv/private/` (the owner's data, git
 
 * Internal links and asset paths in components go through `url()` from `src/lib/url.ts`, so the site works under a base path such as GitHub Pages.
 * Run `pnpm test`, and for site changes `CV_DIR=cv/example pnpm build` followed by `pnpm check:dist`.
+* The profile photo comes from `pnpm avatar <photo>` (`scripts/hairpop/`): do not edit `photo-cutout.png` or the website avatar by hand, and never commit a real photo outside `cv/private/`.

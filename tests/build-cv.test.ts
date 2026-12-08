@@ -49,7 +49,7 @@ test("the example builds website data without the phone number", () => {
 });
 
 test("image paths point to public/_cv/ and must exist", () => {
-  assert.equal(cvBuild.siteAsset("/avatar.png", EXAMPLE), "/_cv/avatar.png");
+  assert.equal(cvBuild.siteAsset("/avatar.webp", EXAMPLE), "/_cv/avatar.webp");
   assert.equal(cvBuild.siteAsset("https://example.com/a.png", EXAMPLE), "https://example.com/a.png");
   assert.equal(cvBuild.siteAsset("", EXAMPLE), "");
   assert.throws(() => cvBuild.siteAsset("/missing.png", EXAMPLE), /Image not found/);

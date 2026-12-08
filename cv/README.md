@@ -80,6 +80,8 @@ On the website, `avatar_style: circle` crops any square photo into a circle. `av
 * A circle as wide as the image, touching the bottom edge. The photo background is part of the image, inside this circle.
 * The 80 pixels above the circle are transparent, except for what should stick out, for example hair.
 
+`pnpm avatar <photo>` makes both files from one ordinary photo: it cuts the person out, builds the circle with the hair pop-out and writes `public/<person.avatar>` and `assets/photo-cutout.png` into the folder `pnpm cv` uses (never into the tracked example unless you add `--force-example`). It needs Python 3.9 or newer and sets up its own virtualenv on the first run; see `scripts/hairpop/README.md` for the options. Use `--mirror-pdf` or `--mirror-site` to flip one of the files.
+
 `cv/example/` shows both files. The website photo sits to the right of the text and the PDF photo to the left of the name, so the example mirrors the PDF copy to make the person face the text in both.
 
 ## Creating a CV variant

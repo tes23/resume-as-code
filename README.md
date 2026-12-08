@@ -110,6 +110,7 @@ author: "Your name"     # optional
 | `pnpm cv` | Build the website data, the master CV and every PDF |
 | `pnpm cv --site` | Website data and master CV only, no browser needed |
 | `pnpm cv --only <profile>` | The PDFs of one profile |
+| `pnpm avatar <photo>` | Make the hair pop-out photo for the website and the PDFs from one photo (needs Python 3.9+) |
 | `pnpm test` | Run the unit tests |
 | `pnpm check:dist` | Check the internal links in `dist/` |
 | `pnpm check:leaks` | Check the working tree for private words |
@@ -145,6 +146,7 @@ cv/
 └── README.md             the CV guide
 scripts/
 ├── build-cv.cjs          cv.yaml to website data, master CV and PDFs
+├── hairpop/              the hair pop-out profile photo (pnpm avatar)
 ├── cv-vault.cjs          encrypted backup and restore
 ├── check-leaks.sh        private word check
 ├── install-hooks.sh      git hooks for the leak check
