@@ -16,6 +16,7 @@
     "cv": "node scripts/build-cv.cjs",
     "cv:backup": "node scripts/cv-vault.cjs backup",
     "cv:restore": "node scripts/cv-vault.cjs restore",
+    "avatar": "node scripts/hairpop/run.cjs",
     "preview": "astro preview",
     "astro": "astro",
     "test": "node --test \"tests/**/*.test.ts\"",
