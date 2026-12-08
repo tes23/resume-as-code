@@ -18,7 +18,7 @@ person:
   contact_text: The quickest way to reach me is by e-mail. I read everything and reply within a few days.
   # Photo on the website. Set avatar_style to "cutout" for a transparent PNG that may overlap the circle.
   avatar: /avatar.png
-  avatar_style: circle
+  avatar_style: cutout
 
 # Paragraphs for the website "About" section and the CV summary (unless a profile has its own summary).
 summary:
