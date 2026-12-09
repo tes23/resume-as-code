@@ -123,6 +123,24 @@ function buildSiteData(data, { dir }) {
   const W = data.website ?? {};
   const hackathons = W.hackathons ?? {};
   const photos = W.photos ?? {};
+  // Website cards for the "Selected engagements" block. Only engagements with a `site.stat` are shown,
+  // so a cv.yaml without `site:` blocks gets no engagements section. `selected: false` hides one from the website.
+  const engagements = list(data.engagements)
+    .filter((e) => e.selected !== false && e.site && e.site.stat)
+    .map((e) => {
+      const [name, ...org] = String(e.title).split(", ");
+      return {
+        id: e.id,
+        name: e.site.name ?? name,
+        org: e.site.org ?? org.join(", "),
+        period: e.period ?? "",
+        text: e.text ?? "",
+        stat: String(e.site.stat),
+        statLabel: e.site.stat_label ?? "",
+        from: e.site.from != null ? String(e.site.from) : "",
+        to: e.site.to != null ? String(e.site.to) : "",
+      };
+    });
   return {
     person: {
       name: P.name,
@@ -137,6 +155,7 @@ function buildSiteData(data, { dir }) {
       avatarStyle: P.avatar_style === "cutout" ? "cutout" : "circle",
     },
     summary: list(data.summary),
+    engagements,
     work,
     education,
     skillBadges: list(data.skill_badges),
