@@ -62,7 +62,7 @@ cv/private/                  (or cv/example/)
   * `cv: false` hides the role from every CV. `site:` overrides company, link, badges and logo on the website.
 * `skills`: `cv_text` shortens an entry for the PDFs, `cv: false` keeps it on the website only.
 * `skill_badges`: badges on the website. Known names get an icon (see `src/data/resume.tsx`).
-* `education`, `certifications`, `languages`, `interests`.
+* `education`, `certifications`, `languages`, `interests`. An `education` or `certifications` entry can have a `logo` for the website: an image in `public/`, written like the avatar (`/logos/acme.svg`), or a full URL.
 * `ai_projects` (optional): a free section for the master CV with `heading`, `items` (`title`, `text`) and `todo`.
 * `website` (optional): `blog`, extra `social` links, `projects`, `hackathons` and `photos`. A website section without data is hidden. `blog` defaults to off.
 
