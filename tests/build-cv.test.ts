@@ -20,6 +20,19 @@ function tempRoot(folders: string[]) {
   return root;
 }
 
+test("parseArgs reads --site, --cv and --only", () => {
+  assert.deepEqual(cvBuild.parseArgs([]), { siteOnly: false, cvOnly: false, only: null });
+  assert.deepEqual(cvBuild.parseArgs(["--site"]), { siteOnly: true, cvOnly: false, only: null });
+  assert.deepEqual(cvBuild.parseArgs(["--cv"]), { siteOnly: false, cvOnly: true, only: null });
+  assert.deepEqual(cvBuild.parseArgs(["--cv", "--only", "employee"]), { siteOnly: false, cvOnly: true, only: "employee" });
+});
+
+test("parseArgs rejects --site with --cv and a missing --only value", () => {
+  assert.throws(() => cvBuild.parseArgs(["--site", "--cv"]), /cannot be combined/);
+  assert.throws(() => cvBuild.parseArgs(["--only"]), /needs a profile id/);
+  assert.throws(() => cvBuild.parseArgs(["--only", "--cv"]), /needs a profile id/);
+});
+
 test("resolveCvDir prefers CV_DIR, then cv/private, then cv/example", () => {
   const root = tempRoot(["cv/private", "cv/example", "elsewhere"]);
   try {
