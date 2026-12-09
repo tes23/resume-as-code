@@ -68,7 +68,8 @@ export const DATA = {
   summary: cv.summary.join("\n\n"),
   avatarUrl: P.avatar,
   avatarStyle: P.avatarStyle,
-  ogImage: "/og_image.png",
+  // The card drawn by the build (or person.og_image), else the generic image in public/.
+  ogImage: cv.person.ogImage || "/og_image.png",
   blog: W.blog,
   // A section is shown only when it has content.
   sections: {

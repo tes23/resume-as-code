@@ -68,6 +68,7 @@ export interface CvSiteData {
     contactText: string;
     avatar: string;
     avatarStyle: "circle" | "cutout";
+    ogImage: string; // link-preview image, empty when the page should use /og_image.png
   };
   summary: string[];
   engagements: CvEngagement[];

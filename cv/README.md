@@ -52,7 +52,7 @@ cv/private/                  (or cv/example/)
 
 `cv/example/cv.yaml` has comments on every block. In short:
 
-* `person`: name, headline, tagline, contact details, `site_url`, the website texts and the avatar (`avatar_style: circle` or `cutout`).
+* `person`: name, headline, tagline, contact details, `site_url`, the website texts, the avatar (`avatar_style: circle` or `cutout`) and optionally `og_image` (see Link preview image).
 * `summary`: paragraphs for the website and the CVs. Markdown links work on the website and become plain text in the PDFs.
 * `engagements`: the "Selected engagements" block. `text` is the full version, `cv_text` the short one for the PDFs. An optional `site:` block (`stat`, `stat_label`, `from`, `to`) adds the engagement as a card on the website, between About and Experience: `stat` is the big number or word, `stat_label` explains it, `to: present` shows an "Ongoing" badge. The website shows only engagements that have `site.stat`, so without any `site:` block there is no such section. `selected: false` hides an engagement from the website. A title written as `Name, Organisation` shows the organisation on the card, or set `site.name` and `site.org`.
 * `experience`: employers (`org`, `location`, `period_text`, `note`, `href`, `logo`) with `roles`. `qualifier` adds a label such as "agency" in the PDFs, `full_note` is a longer note for the master CV. Per role:
@@ -84,6 +84,16 @@ On the website, `avatar_style: circle` crops any square photo into a circle. `av
 `pnpm avatar <photo>` makes both files from one ordinary photo: it cuts the person out, builds the circle with the hair pop-out and writes `public/<person.avatar>` and `assets/photo-cutout.png` into the folder `pnpm cv` uses (never into the tracked example unless you add `--force-example`). It needs Python 3.9 or newer and sets up its own virtualenv on the first run; see `scripts/hairpop/README.md` for the options. Use `--mirror-pdf` or `--mirror-site` to flip one of the files.
 
 `cv/example/` shows both files. The website photo sits to the right of the text and the PDF photo to the left of the name, so the example mirrors the PDF copy to make the person face the text in both.
+
+## Link preview image
+
+The image that chat apps and social networks show when someone shares a link to the site (the `og:image` tag):
+
+1. `person.og_image`, a 1200 × 630 image in `public/`, is used as it is.
+2. Without it, `pnpm cv --site` (so also `pnpm dev` and `pnpm build`) draws a card from `person.name`, `headline`, `site_url` and the avatar, with the bundled Inter font. It needs Chromium, the same as the PDFs. The result is cached in `node_modules/.cache/` and drawn again only when one of these values changes.
+3. Without Chromium the build prints a warning and the site uses the generic `public/og_image.png`.
+
+The GitHub Pages workflow has no Chromium, so the live example uses the generic image.
 
 ## Creating a CV variant
 

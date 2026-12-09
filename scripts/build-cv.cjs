@@ -21,6 +21,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { generateOgImage } = require("./og-image.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const FONTS = path.join(ROOT, "cv", "assets", "fonts");
@@ -153,6 +154,7 @@ function buildSiteData(data, { dir }) {
       contactText: P.contact_text ?? "",
       avatar: asset(P.avatar ?? ""),
       avatarStyle: P.avatar_style === "cutout" ? "cutout" : "circle",
+      ogImage: asset(P.og_image ?? ""), // empty: main() draws a card, or the page falls back to /og_image.png
     },
     summary: list(data.summary),
     engagements,
@@ -403,9 +405,14 @@ async function main(args) {
   const { data, profiles } = loadCv(dir);
 
   if (!cvOnly) {
-    fs.mkdirSync(path.dirname(SITE_JSON), { recursive: true });
-    fs.writeFileSync(SITE_JSON, JSON.stringify(buildSiteData(data, { dir }), null, 2) + "\n");
+    const site = buildSiteData(data, { dir });
     copySiteAssets(dir);
+    // Without person.og_image the link-preview card is drawn from the person data (needs Chromium).
+    if (!site.person.ogImage && (await generateOgImage({ person: data.person, dir, out: path.join(SITE_ASSETS, "og-card.png") }))) {
+      site.person.ogImage = `${SITE_ASSETS_URL}/og-card.png`;
+    }
+    fs.mkdirSync(path.dirname(SITE_JSON), { recursive: true });
+    fs.writeFileSync(SITE_JSON, JSON.stringify(site, null, 2) + "\n");
     console.log("wrote src/data/cv.generated.json and public/_cv/");
   }
 
