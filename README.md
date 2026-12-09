@@ -134,6 +134,15 @@ SITE_URL=https://example.com pnpm build     # other URL
 CV_DIR=cv/example pnpm dev                  # preview the example while cv/private/ exists
 ```
 
+**On your own server with rsync:** the site is plain files, so copying `dist/` is the whole deployment.
+
+```bash
+rsync -avz --delete --dry-run dist/ user@server.example.com:/var/www/site/   # only lists what would change
+rsync -avz --delete dist/ user@server.example.com:/var/www/site/
+```
+
+`--delete` removes everything in the target folder that is not in `dist/`, so read the dry run first. Keep the trailing slash after `dist/`. If your domain sits behind a proxy such as Cloudflare, connect to the server's own host name or IP address. Write the real target in `cv/private/`, not in a tracked file.
+
 In components, wrap internal paths in `url()` from `src/lib/url.ts` so they work under any base path.
 
 ## Project structure
