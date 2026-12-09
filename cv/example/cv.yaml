@@ -19,6 +19,9 @@ person:
   # Photo on the website. Set avatar_style to "cutout" for a transparent PNG or WebP that may overlap the circle.
   avatar: /avatar.webp
   avatar_style: cutout
+  # Link-preview image (1200x630), a file in public/. Without it the build draws a card from the name, headline, address and photo
+  # (needs Chromium, otherwise public/og_image.png is used).
+  # og_image: /og.png
 
 # Paragraphs for the website "About" section and the CV summary (unless a profile has its own summary).
 summary:
