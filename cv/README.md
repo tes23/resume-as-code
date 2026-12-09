@@ -31,7 +31,8 @@ pnpm dev                                             # preview the site
 | PDF CVs | `cv/dist/*.pdf` | One per profile in `<source>/profiles/`, with and/or without photo |
 
 * `pnpm cv --site` builds only the website data and the master CV (no browser needed). `pnpm dev` and `pnpm build` run it first.
-* `pnpm cv --only employee` builds the PDFs of one profile.
+* `pnpm cv --cv` is the opposite: it builds only the master CV and the PDFs and leaves the website data and `public/_cv/` untouched. It cannot be combined with `--site`.
+* `pnpm cv --only employee` builds the PDFs of one profile. Add `--cv` to skip the website data as well: `pnpm cv --cv --only employee`.
 * Each CV must fit `max_pages` (default 2). The script first shrinks the font slightly (down to 8.8 pt), then reports `TOO LONG`. Shorten `cv_bullets` and `cv_text`, or hide roles in the profile.
 * The website data contains only what the site shows. The phone number is used in the PDFs and the master CV, never on the website.
 

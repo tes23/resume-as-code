@@ -16,7 +16,8 @@
  *
  * Usage:  pnpm cv                  build everything
  *         pnpm cv --site           only the website data and master-cv.md (no browser needed)
- *         pnpm cv --only employee  only the PDFs of one profile
+ *         pnpm cv --cv             only master-cv.md and the PDFs, the website data is left alone
+ *         pnpm cv --only employee  only the PDFs of one profile (combine with --cv to skip the website data)
  */
 const fs = require("fs");
 const path = require("path");
@@ -357,17 +358,37 @@ async function buildPdfs({ data, profiles, dir, only = null, outDir = DIST }) {
 
 // ---------------------------------------------------------------- main
 
-async function main(args) {
+/**
+ * Reads the command line.
+ *   --site          website data and master CV, no PDFs
+ *   --cv            master CV and PDFs, no website data
+ *   --only <id>     only the PDFs of one profile
+ */
+function parseArgs(args) {
   const siteOnly = args.includes("--site");
-  const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
+  const cvOnly = args.includes("--cv");
+  if (siteOnly && cvOnly) throw new Error("--site and --cv cannot be combined: --site skips the PDFs, --cv skips the website data");
+  let only = null;
+  const i = args.indexOf("--only");
+  if (i >= 0) {
+    only = args[i + 1];
+    if (!only || only.startsWith("--")) throw new Error("--only needs a profile id, for example: --only employee");
+  }
+  return { siteOnly, cvOnly, only };
+}
+
+async function main(args) {
+  const { siteOnly, cvOnly, only } = parseArgs(args);
   const { dir, source } = resolveCvDir();
   console.log(`cv: building from ${path.relative(ROOT, dir) || dir} (${source})`);
   const { data, profiles } = loadCv(dir);
 
-  fs.mkdirSync(path.dirname(SITE_JSON), { recursive: true });
-  fs.writeFileSync(SITE_JSON, JSON.stringify(buildSiteData(data, { dir }), null, 2) + "\n");
-  copySiteAssets(dir);
-  console.log("wrote src/data/cv.generated.json and public/_cv/");
+  if (!cvOnly) {
+    fs.mkdirSync(path.dirname(SITE_JSON), { recursive: true });
+    fs.writeFileSync(SITE_JSON, JSON.stringify(buildSiteData(data, { dir }), null, 2) + "\n");
+    copySiteAssets(dir);
+    console.log("wrote src/data/cv.generated.json and public/_cv/");
+  }
 
   fs.mkdirSync(DIST, { recursive: true });
   fs.writeFileSync(path.join(DIST, "master-cv.md"), buildMasterMarkdown(data));
@@ -377,7 +398,7 @@ async function main(args) {
 }
 
 module.exports = {
-  resolveCvDir, loadCv, siteAsset, buildSiteData, copySiteAssets, buildMasterMarkdown, cvHtml, countPdfPages, buildPdfs, main,
+  parseArgs, resolveCvDir, loadCv, siteAsset, buildSiteData, copySiteAssets, buildMasterMarkdown, cvHtml, countPdfPages, buildPdfs, main,
 };
 
 if (require.main === module) {

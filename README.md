@@ -109,7 +109,8 @@ author: "Your name"     # optional
 | `pnpm preview` | Serve the built site |
 | `pnpm cv` | Build the website data, the master CV and every PDF |
 | `pnpm cv --site` | Website data and master CV only, no browser needed |
-| `pnpm cv --only <profile>` | The PDFs of one profile |
+| `pnpm cv --cv` | Master CV and PDFs only, the website data is left alone |
+| `pnpm cv --only <profile>` | The PDFs of one profile (add `--cv` to skip the website data) |
 | `pnpm avatar <photo>` | Make the hair pop-out photo for the website and the PDFs from one photo (needs Python 3.9+) |
 | `pnpm test` | Run the unit tests |
 | `pnpm check:dist` | Check the internal links in `dist/` |
