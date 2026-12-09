@@ -27,27 +27,58 @@ summary:
   - I care about clear ownership, small releases and documentation that people actually read.
 
 # "Selected engagements" block. `text` is the full version, `cv_text` the short one for the PDFs.
+# An item with a `site:` block also becomes a card on the website, between About and Experience (the first card is wide):
+#   stat        the big number or word on the card (required: without it there is no card)
+#   stat_label  one line that explains the stat
+#   org         the organisation under the title (or write the title as "Name, Organisation")
+#   name        a shorter title for the card (default: the title)
+#   from, to    the years; `to: present` adds an "Ongoing" badge
+# `selected: false` keeps an item on the CVs and hides it from the website.
 engagements:
   - id: pricing
     title: Route pricing platform
     period: 2023–2025
     text: Led the rebuild of the route pricing service so that sales teams quote in seconds instead of days. Coordinated three teams and the data stewards who maintain the tariff data.
     cv_text: Led the rebuild of the route pricing service and coordinated three teams and the tariff data stewards.
+    site:
+      stat: 3 teams
+      stat_label: coordinated, plus the data stewards behind the tariffs
+      org: Larkspur Logistics
+      from: "2023"
+      to: "2025"
   - id: payments
     title: Payments migration
     period: 2019–2021
     text: Moved card and bank transfer processing from a shared monolith to separate services without downtime, using parallel runs and daily reconciliation reports.
     cv_text: Moved payment processing from a monolith to separate services without downtime.
+    site:
+      stat: 0 downtime
+      stat_label: while moving from a monolith to separate services
+      org: Quayside Payments
+      from: "2019"
+      to: "2021"
   - id: observability
     title: Observability rollout
     period: 2022
     text: Introduced structured logging, tracing and service-level objectives across the platform group, and wrote the on-call handbook.
     cv_text: Introduced tracing, service-level objectives and an on-call handbook across the platform group.
+    site:
+      stat: SLOs
+      stat_label: tracing, structured logging and an on-call handbook
+      org: Larkspur Logistics
+      from: "2022"
+      to: "2022"
   - id: hiring
     title: Hiring and onboarding
-    period: 2021–2025
+    period: 2021–present
     text: Designed a structured interview loop and a two-week onboarding plan. Hired eleven engineers into the platform group.
     cv_text: Designed the interview loop and onboarding plan for the platform group.
+    site:
+      stat: 11 hires
+      stat_label: into the platform group
+      org: Larkspur Logistics
+      from: "2021"
+      to: present
 
 experience:
   - id: larkspur

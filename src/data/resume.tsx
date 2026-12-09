@@ -73,6 +73,8 @@ export const DATA = {
   // A section is shown only when it has content.
   sections: {
     about: { order: 1, enabled: cv.summary.length > 0, heading: "About" },
+    // Between About and Experience. Shown only when engagements have a `site:` block in cv.yaml.
+    engagements: { order: 1.5, enabled: cv.engagements.length > 0, heading: "Selected engagements" },
     work: { order: 2, enabled: cv.work.length > 0, heading: "Experience", presentLabel: "Present" },
     education: { order: 3, enabled: cv.education.length > 0, heading: "Education & certifications" },
     skills: { order: 4, enabled: cv.skillBadges.length + cv.skillGroups.length > 0, heading: "Skills" },
@@ -102,6 +104,7 @@ export const DATA = {
   ],
   contact: { email: P.email, social },
   work: cv.work,
+  engagements: cv.engagements,
   education: cv.education,
   projects: W.projects.map((p) => ({
     ...p,

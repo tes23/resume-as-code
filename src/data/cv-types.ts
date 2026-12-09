@@ -13,6 +13,18 @@ export interface CvWork {
   description: string[];
 }
 
+export interface CvEngagement {
+  id: string;
+  name: string;
+  org: string;
+  period: string;
+  text: string;
+  stat: string;
+  statLabel: string;
+  from: string;
+  to: string; // "present" marks an ongoing engagement
+}
+
 export interface CvEducation {
   school: string;
   href: string;
@@ -58,6 +70,7 @@ export interface CvSiteData {
     avatarStyle: "circle" | "cutout";
   };
   summary: string[];
+  engagements: CvEngagement[];
   work: CvWork[];
   education: CvEducation[];
   skillBadges: string[];

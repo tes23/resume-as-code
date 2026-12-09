@@ -6,6 +6,7 @@ import { DATA } from "@/data/resume";
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import { url } from "@/lib/url";
 import ContactSection from "@/components/section/contact-section";
+import EngagementsSection from "@/components/section/engagements-section";
 import HackathonsSection from "@/components/section/hackathons-section";
 import PhotosSection from "@/components/section/photos-section";
 import ProjectsSection from "@/components/section/projects-section";
@@ -25,6 +26,18 @@ const sectionComponents: Record<string, React.ReactNode> = {
           <div className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
             <Markdown urlTransform={(href) => url(defaultUrlTransform(href))}>{DATA.summary}</Markdown>
           </div>
+        </BlurFade>
+      </div>
+    </section>
+  ),
+  engagements: (
+    <section id="engagements">
+      <div className="flex min-h-0 flex-col gap-y-4">
+        <BlurFade delay={BLUR_FADE_DELAY * 4.5}>
+          <h2 className="text-xl font-bold">{DATA.sections.engagements.heading}</h2>
+        </BlurFade>
+        <BlurFade delay={BLUR_FADE_DELAY * 5}>
+          <EngagementsSection />
         </BlurFade>
       </div>
     </section>
