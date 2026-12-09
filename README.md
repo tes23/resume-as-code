@@ -1,9 +1,12 @@
 <div align="center">
 
-# resume-as-code
+<img src="docs/hero.jpg" alt="A personal website, a PDF CV and a mobile view, all generated from one YAML file, with a portrait whose hair pops out of the circle" width="100%">
 
-**Your CV as code.** One YAML file generates a personal website and ATS-friendly PDF CVs.<br>
-Your real data stays private, the template stays public.
+# Resume As Code
+
+### Write your CV once. Get a website, PDFs and a portrait.
+
+One YAML file becomes a personal website, ATS-friendly PDF CVs and a profile photo<br>where your hair pops out of the circle. Your real data stays private, the template stays public.
 
 [![Build and deploy](https://github.com/tes23/resume-as-code/actions/workflows/pages.yml/badge.svg)](https://github.com/tes23/resume-as-code/actions/workflows/pages.yml)
 [![Astro](https://img.shields.io/badge/Astro-v6-BC52EE?logo=astro&logoColor=white)](https://astro.build)
@@ -13,37 +16,109 @@ Your real data stays private, the template stays public.
 
 </div>
 
-<p align="center">
-  <img src="docs/preview.png" alt="The example website" width="62%">
-  <img src="docs/cv-preview.png" alt="A page of the example PDF CV" width="30%">
-</p>
-
 The example shows Elena Everhart, a fictional person. Every name, company and link in it is made up, and the portrait is AI-generated.
 
 ## What you get
 
-- **One source of truth:** `cv.yaml` holds your profile, experience, skills, education and the website-only content.
-- **A personal website:** Astro, React and Tailwind CSS, light and dark mode, an optional MDX blog, Open Graph tags and a sitemap.
-- **PDF CVs:** one per profile, with a photo, without one, or both. Real, selectable text in a single column, so applicant tracking systems can read it. Each profile can reorder, shorten and hide content, and the build warns when a CV is longer than its page limit.
-- **A master CV** in Markdown with everything in one place.
-- **Private by design:** your data lives in `cv/private/`, which git ignores. The public repository only has the fictional example. The website gets only what it shows, so your phone number stays in the PDFs.
-- **A leak check:** a git hook blocks commits that contain words from your private list, such as your name or employers.
-- **An encrypted backup:** optional [age](https://age-encryption.org) snapshots of `cv/private/` that you can keep in a private repository.
-- **GitHub Pages:** a workflow tests and builds every pull request and deploys `main`.
+<table>
+  <tr>
+    <td valign="top" width="33%">
+      <br>
+      <b>📝 One source of truth</b>
+      <br>
+      <code>cv.yaml</code> holds your profile, experience, skills and education. Change it once, everything updates.
+      <br><br>
+    </td>
+    <td valign="top" width="33%">
+      <br>
+      <b>🌐 A personal website</b>
+      <br>
+      Light and dark mode, mobile ready, optional blog, Open Graph tags and a sitemap. Free hosting on GitHub Pages.
+      <br><br>
+    </td>
+    <td valign="top" width="33%">
+      <br>
+      <b>📄 PDF CVs that pass the robots</b>
+      <br>
+      Real, selectable text in one column, so applicant tracking systems can read it. With or without photo, one per profile.
+      <br>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top" width="33%">
+      <br>
+      <b>🧑‍🎤 A portrait that stands out</b>
+      <br><br>
+      <a href="#meet-hairpop-a-portrait-that-stands-out">hairpop</a> turns any photo into a circle avatar where the hair breaks out of the frame.
+      <br><br>
+    </td>
+    <td valign="top" width="33%">
+      <br>
+      <b>🎯 Variants for every job</b>
+      <br><br>
+      Reorder, shorten and hide content per profile, for example Engineering Manager and Delivery Lead. The build warns when a CV is too long.
+      <br><br>
+    </td>
+    <td valign="top" width="33%">
+      <br>
+      <b>🔒 Private by design</b>
+      <br><br>
+      Your data lives in <code>cv/private/</code>, which git ignores. A git hook blocks commits that contain your name, employers or phone number.
+      <br><br>
+    </td>
+  </tr>
+</table>
+
+Also included: a **master CV** in Markdown with everything in one place, an optional **encrypted backup** of your private data ([age](https://age-encryption.org)), and a **GitHub Pages workflow** that tests every pull request and deploys `main`.
 
 ## How it works
 
-```
-cv/private/cv.yaml  ─┐                      ┌─► src/data/cv.generated.json ─► website (dist/)
-  (or cv/example/)   ├─► pnpm cv ───────────┼─► cv/dist/master-cv.md
-cv/private/profiles ─┘                      └─► cv/dist/*.pdf
-```
+<p align="center">
+  <img src="docs/how-it-works.jpg" alt="cv.yaml is turned by pnpm cv into a website, PDF CVs, a master CV and a portrait" width="100%">
+</p>
 
 The build reads the first folder that has a `cv.yaml`: `$CV_DIR`, then `cv/private/`, then `cv/example/`. A fresh clone and the GitHub Pages build therefore show the example, and your own machine shows your data.
 
+## Meet hairpop: a portrait that stands out
+
+Most CV photos are a plain circle that chops off the top of your head. **hairpop** keeps the photo in the circle and lets your hair rise out of it. Give it one ordinary photo, get the two files you need: a transparent WebP for the website and a transparent PNG for the PDFs.
+
+<p align="center">
+  <img src="docs/hairpop-steps.jpg" alt="Elena's photo, the cut-out, the circle with the hair pop-out, and the result on the website and in the PDF" width="100%">
+</p>
+
+Try it with your own photo:
+
+```bash
+cp ~/Pictures/me.jpg cv/private/assets/photo-source.jpg
+pnpm avatar                    # writes public/avatar.webp and assets/photo-cutout.png
+pnpm cv                        # rebuild the website data and the PDFs
+```
+
+<p align="center">
+  <img src="docs/hairpop-options.jpg" alt="The same photo with default, mirrored, no ring, closer and bold ring settings" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/hairpop-where.jpg" alt="The portrait in the website header in light and dark mode, and in the header of a PDF CV" width="100%">
+</p>
+
+- **Private:** the cut-out runs on your computer. Your photo is never uploaded.
+- **Sharp:** AI segmentation (IS-Net) plus alpha matting keeps the fine strands of hair and drops the background between them.
+- **Tunable:** zoom, crop, ring, mirroring and more are flags. Not happy? Run it again with other values.
+- **Needs:** Python 3.9+. The first run sets up its own virtual environment and downloads the model (about 180 MB) once. Nothing is installed globally.
+
+The Elena example was made with `CV_DIR=cv/example pnpm avatar --force-example --mirror-pdf --zoom 1.23 --crop-top=-0.015`. All options and a step-by-step example are in [scripts/hairpop/README.md](scripts/hairpop/README.md).
+
+## Light, dark and mobile
+
+<p align="center">
+  <img src="docs/themes.jpg" alt="The example website in light mode, dark mode and on a phone in both" width="100%">
+</p>
+
 ## Quick start
 
-**Prerequisites:** Node.js 22.12 or newer (`pnpm test` needs 22.18 or newer) and [pnpm](https://pnpm.io).
+**Prerequisites:** Node.js 22.12 or newer (`pnpm test` needs 22.18 or newer) and [pnpm](https://pnpm.io). Python 3.9 or newer is only needed for `pnpm avatar`.
 
 ```bash
 git clone https://github.com/tes23/resume-as-code
@@ -57,6 +132,7 @@ Make it yours:
 ```bash
 cp -r cv/example cv/private                # cv/private/ is gitignored
 # edit cv/private/cv.yaml, the profiles and the images in cv/private/public/
+pnpm avatar my-photo.jpg                   # optional: the hair pop-out portrait
 pnpm exec playwright install --with-deps chromium   # once, for the PDFs
 pnpm cv                                    # website data, master CV and PDFs in cv/dist/
 pnpm dev
@@ -72,13 +148,21 @@ pnpm hooks:install
 
 The full guide to `cv.yaml`, profiles, [photos](cv/README.md#photos), the leak check and the encrypted backup is in [cv/README.md](cv/README.md).
 
-## Customising
+---
+
+## Details
+
+<details>
+<summary><b>Customising</b>: content, colours, fonts and blog posts</summary>
+
+<br>
 
 | What | Where |
 | --- | --- |
 | Profile, experience, skills, education, projects, photos, links | `cv/private/cv.yaml` (see `cv/example/cv.yaml`) |
 | CV variants: order, wording, hidden roles, page limit | `cv/private/profiles/*.yaml` |
 | Website and PDF images | `cv/private/public/` and `cv/private/assets/` |
+| Profile photo for the website and the PDFs | `pnpm avatar <photo>` |
 | Theme colours, font size, posts per page, SEO | `src/data/config.ts` |
 | Blog posts (shown when `website.blog: true`) | `src/content/blog/*.mdx` |
 | Section headings and skill icons | `src/data/resume.tsx` |
@@ -100,7 +184,12 @@ author: "Your name"     # optional
 ---
 ```
 
-## Commands
+</details>
+
+<details>
+<summary><b>Commands</b></summary>
+
+<br>
 
 | Command | Action |
 | --- | --- |
@@ -120,7 +209,12 @@ author: "Your name"     # optional
 | `pnpm cv:backup` | Encrypt `cv/private/` into `cv/vault/` with age |
 | `pnpm cv:restore --identity <key>` | Decrypt the backup into an empty `cv/private/` |
 
-## Deployment
+</details>
+
+<details>
+<summary><b>Deployment</b>: GitHub Pages or any static host</summary>
+
+<br>
 
 The site is fully static. `pnpm build` writes it to `dist/`, which any static host can serve.
 
@@ -145,7 +239,12 @@ rsync -avz --delete dist/ user@server.example.com:/var/www/site/
 
 In components, wrap internal paths in `url()` from `src/lib/url.ts` so they work under any base path.
 
-## Project structure
+</details>
+
+<details>
+<summary><b>Project structure</b></summary>
+
+<br>
 
 ```
 cv/
@@ -173,10 +272,13 @@ tests/                    unit tests (node --test)
 docs/                     README images
 ```
 
+</details>
+
 ## Credits
 
 - Based on [Starfolio](https://github.com/webrating/starfolio) (MIT), an Astro portfolio template, which is inspired by [dillionverma/portfolio](https://github.com/dillionverma/portfolio).
 - [Astro](https://astro.build), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com), [Playwright](https://playwright.dev) and [age](https://age-encryption.org).
+- The portrait cut-out uses [rembg](https://github.com/danielgatis/rembg) with the IS-Net model.
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson, SIL Open Font License 1.1.
 
 ## License

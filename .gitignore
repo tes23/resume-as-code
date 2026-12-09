@@ -39,7 +39,7 @@ src/data/cv.generated.json
 public/_cv/
 
 # local pnpm store
-.pnpm-store/
+.pnpm-store/*
 
 # Python environment of pnpm avatar
 .venv-hairpop/
