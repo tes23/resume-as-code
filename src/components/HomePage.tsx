@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DATA } from "@/data/resume";
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import { url } from "@/lib/url";
+import { cn } from "@/lib/utils";
 import ContactSection from "@/components/section/contact-section";
 import EngagementsSection from "@/components/section/engagements-section";
 import HackathonsSection from "@/components/section/hackathons-section";
@@ -20,6 +21,8 @@ import { Icons } from "@/components/icons";
 import { ArrowUpRight } from "lucide-react";
 
 const BLUR_FADE_DELAY = 0.04;
+// "2021 – 2021" is shown as "2021".
+const years = (start: string, end: string) => (start === end ? start : `${start} – ${end}`);
 const heroButton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium transition-colors cursor-pointer";
 
 const sectionComponents: Record<string, React.ReactNode> = {
@@ -85,7 +88,7 @@ const sectionComponents: Record<string, React.ReactNode> = {
     <section id="education">
       <div className="flex min-h-0 flex-col gap-y-6">
         <SectionHeading title={DATA.sections.education.heading} delay={BLUR_FADE_DELAY * 7} />
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-6">
           {DATA.education.map((education, index) => (
             <BlurFade key={education.school} delay={BLUR_FADE_DELAY * 8 + index * 0.05}>
               <a
@@ -97,15 +100,16 @@ const sectionComponents: Record<string, React.ReactNode> = {
                 <div className="flex items-center gap-x-3 flex-1 min-w-0">
                   <LogoMark src={education.logoUrl} name={education.school} className="size-8 text-[10px] md:size-10 md:text-xs" />
                   <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                    <div className="font-semibold leading-none flex items-center gap-2">
+                    <div className="font-semibold leading-snug flex items-center gap-2">
                       {education.school}
                       <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" aria-hidden />
                     </div>
                     <div className="font-sans text-sm text-muted-foreground">{education.degree}</div>
+                    <div className="text-sm tabular-nums text-muted-foreground sm:hidden">{years(education.start, education.end)}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground text-right flex-none">
-                  <span>{education.start} - {education.end}</span>
+                <div className="hidden flex-none items-center gap-1 text-right text-sm tabular-nums text-muted-foreground sm:flex">
+                  <span>{years(education.start, education.end)}</span>
                 </div>
               </a>
             </BlurFade>
@@ -118,6 +122,7 @@ const sectionComponents: Record<string, React.ReactNode> = {
     <section id="skills">
       <div className="flex min-h-0 flex-col gap-y-6">
         <SectionHeading title={DATA.sections.skills.heading} delay={BLUR_FADE_DELAY * 9} />
+        {DATA.skills.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {DATA.skills.map((skill, id) => (
             <BlurFade key={skill.name} delay={BLUR_FADE_DELAY * 10 + id * 0.05}>
@@ -128,8 +133,30 @@ const sectionComponents: Record<string, React.ReactNode> = {
             </BlurFade>
           ))}
         </div>
+        )}
+        {DATA.skillChips.map((group, g) => (
+          <BlurFade key={group.label} delay={BLUR_FADE_DELAY * 10 + g * 0.05}>
+            <div className="flex flex-col gap-2.5">
+              <h3 className="text-sm font-semibold">{group.label}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <li
+                    key={item.name}
+                    className={cn(
+                      "flex items-center gap-2 rounded-full border border-border px-3.5 py-1.5 text-sm",
+                      g === 0 ? "bg-muted" : "bg-background"
+                    )}
+                  >
+                    {item.icon && <item.icon className="size-4 overflow-hidden rounded object-contain" />}
+                    {item.name.charAt(0).toUpperCase() + item.name.slice(1)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </BlurFade>
+        ))}
         {DATA.skillGroups.length > 0 && (
-          <dl className="grid gap-2 text-sm">
+          <dl className="grid gap-2 text-sm leading-relaxed">
             {DATA.skillGroups.map(([k, v]) => (
               <div key={k}>
                 <dt className="inline font-semibold">{k}: </dt>
@@ -164,6 +191,21 @@ const sectionComponents: Record<string, React.ReactNode> = {
     </section>
   ),
 };
+
+// Sections that share one row on wide screens when website.sections lists them next to each other.
+const SIDE_BY_SIDE: [string, string][] = [["skills", "education"]];
+
+function pairSections(keys: string[]): string[][] {
+  const rows: string[][] = [];
+  for (let i = 0; i < keys.length; i++) {
+    const [a, b] = [keys[i], keys[i + 1]];
+    if (b && SIDE_BY_SIDE.some(([x, y]) => (a === x && b === y) || (a === y && b === x))) {
+      rows.push([a, b]);
+      i++;
+    } else rows.push([a]);
+  }
+  return rows;
+}
 
 export default function HomePage() {
   const orderedSections = Object.entries(DATA.sections)
@@ -236,11 +278,17 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      {orderedSections.map((key) => (
-        <React.Fragment key={key}>
-          {sectionComponents[key]}
-        </React.Fragment>
-      ))}
+      {pairSections(orderedSections).map((row) =>
+        row.length === 2 ? (
+          // Two short sections next to each other on wide screens; the first one gets a little more room.
+          <div key={row.join("+")} className="grid gap-16 sm:gap-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+            {sectionComponents[row[0]]}
+            {sectionComponents[row[1]]}
+          </div>
+        ) : (
+          <React.Fragment key={row[0]}>{sectionComponents[row[0]]}</React.Fragment>
+        )
+      )}
       {DATA.footer && (
         <footer className="-mt-6 text-center text-sm text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 hover:[&_a]:decoration-foreground">
           <Markdown

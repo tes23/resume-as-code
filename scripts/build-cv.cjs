@@ -133,7 +133,7 @@ function monthIndex(text, isEnd = false) {
 }
 
 /** Home page sections in their default order. `website.sections` in cv.yaml can pick and reorder them. */
-const SITE_SECTIONS = ["highlights", "about", "worked_with", "engagements", "experience", "education", "skills", "projects", "photos", "hackathons", "contact"];
+const SITE_SECTIONS = ["highlights", "about", "worked_with", "engagements", "experience", "skills", "education", "projects", "photos", "hackathons", "contact"];
 
 /** The data the website needs. Only what the site shows: no phone number, no CV-only fields. */
 function buildSiteData(data, { dir }) {
@@ -185,6 +185,11 @@ function buildSiteData(data, { dir }) {
       start: String(c.date).slice(-4), end: String(c.date).slice(-4),
     })),
   ];
+  const allSkills = list(data.skills);
+  const chipLabels = list(W.skill_chips).map(String);
+  for (const label of chipLabels) {
+    if (!allSkills.some((sk) => sk.label === label)) throw new Error(`website.skill_chips: no skills group with the label ${label}`);
+  }
   const hackathons = W.hackathons ?? {};
   const photos = W.photos ?? {};
   // The website works like one more profile: `website.sections` picks and orders the sections,
@@ -259,7 +264,10 @@ function buildSiteData(data, { dir }) {
     experience,
     education,
     skillBadges: list(data.skill_badges),
-    skillGroups: list(data.skills).map((s) => [s.label, s.text]),
+    // `website.skill_chips` names `skills` groups to show as chips (their `text` split at commas);
+    // the other groups stay lines of text.
+    skillChips: chipLabels.map((label) => ({ label, items: splitList(allSkills.find((sk) => sk.label === label).text) })),
+    skillGroups: allSkills.filter((sk) => !chipLabels.includes(sk.label)).map((sk) => [sk.label, sk.text]),
     languages: list(data.languages).map((l) => `${l.name} (${l.level})`).join(", "),
     website: {
       blog: W.blog === true,

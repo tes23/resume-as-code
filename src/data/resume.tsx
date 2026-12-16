@@ -23,7 +23,7 @@ const cv = generated as unknown as CvSiteData;
 
 type Icon = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 
-// Skill badge name (as written in skill_badges) to icon. Badges without an entry show only the name.
+// Skill name (in skill_badges or a skill_chips group) to icon. Names without an entry show only the text.
 const SKILL_ICONS: Record<string, Icon> = {
   Astro,
   "C#": Csharp,
@@ -102,7 +102,7 @@ export const DATA = {
       techLabel: "Tech",
     },
     education: { order: order("education"), enabled: shown("education", cv.education.length > 0), heading: "Education & certifications" },
-    skills: { order: order("skills"), enabled: shown("skills", cv.skillBadges.length + cv.skillGroups.length > 0), heading: "Skills" },
+    skills: { order: order("skills"), enabled: shown("skills", cv.skillBadges.length + cv.skillChips.length + cv.skillGroups.length > 0), heading: "Skills" },
     projects: {
       order: order("projects"),
       enabled: shown("projects", W.projects.length > 0),
@@ -129,6 +129,8 @@ export const DATA = {
   },
   photos: W.photos.items,
   skills: cv.skillBadges.map((name) => ({ name, icon: SKILL_ICONS[name] })),
+  // Chip groups from website.skill_chips. A chip with a known name (see SKILL_ICONS) gets its icon.
+  skillChips: cv.skillChips.map((g) => ({ label: g.label, items: g.items.map((name) => ({ name, icon: SKILL_ICONS[name] })) })),
   skillGroups: cv.skillGroups,
   navbar: [
     { href: "/", icon: House, label: "Home" },

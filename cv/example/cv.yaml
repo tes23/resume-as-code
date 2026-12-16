@@ -236,8 +236,9 @@ website:
   # Show the blog (src/content/blog) and its link in the navigation bar.
   blog: true
   # The home page sections and their order, like `sections` in a profile. Leave it out for all of them
-  # in this order. A listed section without data is still hidden.
-  sections: [highlights, about, worked_with, engagements, experience, education, skills, projects, photos, hackathons, contact]
+  # in this order. A listed section without data is still hidden. Skills and education side by side
+  # share one row on wide screens.
+  sections: [highlights, about, worked_with, engagements, experience, skills, education, projects, photos, hackathons, contact]
   # The engagement cards and their order (ids from `engagements` above). Leave it out for every item
   # that has `site.stat`, in the order above.
   engagements: [payments, pricing, hiring]
@@ -249,6 +250,9 @@ website:
   #     show_name: true          # show the name next to the logo (useful for a mark without text)
   #     logo_dark: /logos/larkspur-white.svg   # optional logo for dark mode
   #     scale: 1.1               # optional size correction
+  # `skills` groups (by label) shown as chips; the other groups stay lines of text. A chip with a
+  # known name gets its icon (see src/data/resume.tsx).
+  skill_chips: [Leadership, Ways of working]
   # `logos: false` hides every logo on the website (experience, education, the logo strip);
   # the lists then show initials instead. Useful when a company objects to its logo being shown.
   # logos: false

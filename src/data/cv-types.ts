@@ -84,6 +84,7 @@ export interface CvSiteData {
   experience: CvExperience[];
   education: CvEducation[];
   skillBadges: string[];
+  skillChips: { label: string; items: string[] }[];
   skillGroups: [string, string][];
   languages: string;
   website: {

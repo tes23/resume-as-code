@@ -212,3 +212,17 @@ test("website.logos: false hides every logo on the website", () => {
   const shown = cvBuild.buildSiteData(data, { dir: EXAMPLE });
   assert.ok(shown.experience.every((b: { logo: string }) => b.logo.startsWith("/_cv/")));
 });
+
+test("website.skill_chips turns skills groups into chips", () => {
+  const { data } = cvBuild.loadCv(EXAMPLE);
+  const labels = data.skills.map((s: { label: string }) => s.label);
+  const d = { ...data, website: { ...data.website, skill_chips: [labels[2], labels[0]] } };
+  const site = cvBuild.buildSiteData(d, { dir: EXAMPLE });
+  assert.deepEqual(site.skillChips.map((c: { label: string }) => c.label), [labels[2], labels[0]]);
+  assert.deepEqual(site.skillChips[0].items, cvBuild.splitList(data.skills[2].text));
+  assert.deepEqual(site.skillGroups.map((g: [string, string]) => g[0]), labels.filter((l: string) => l !== labels[0] && l !== labels[2]));
+  const none = cvBuild.buildSiteData({ ...data, website: { ...data.website, skill_chips: undefined } }, { dir: EXAMPLE });
+  assert.equal(none.skillChips.length, 0);
+  assert.equal(none.skillGroups.length, labels.length);
+  assert.throws(() => cvBuild.buildSiteData({ ...data, website: { ...data.website, skill_chips: ["Nope"] } }, { dir: EXAMPLE }), /no skills group with the label Nope/);
+});
