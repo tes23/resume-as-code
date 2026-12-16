@@ -80,6 +80,7 @@ export interface CvSiteData {
   languages: string;
   website: {
     blog: boolean;
+    sections: string[]; // home page sections in display order (website.sections)
     footer: string; // Markdown line at the bottom of the home page, empty for none
     social: { name: string; url: string; navbar: boolean }[];
     projects: CvProject[];

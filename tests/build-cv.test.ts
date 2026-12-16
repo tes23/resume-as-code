@@ -95,3 +95,29 @@ test("countPdfPages counts page objects", () => {
   const fake = Buffer.from("<< /Type /Pages /Count 2 >> << /Type /Page >> << /Type /Page\n>>", "latin1");
   assert.equal(cvBuild.countPdfPages(fake), 2);
 });
+
+test("website.sections picks and orders the home page sections", () => {
+  const { data } = cvBuild.loadCv(EXAMPLE);
+  const site = cvBuild.buildSiteData(data, { dir: EXAMPLE });
+  assert.deepEqual(site.website.sections.slice(0, 3), ["about", "engagements", "experience"]);
+  const custom = { ...data, website: { ...data.website, sections: ["experience", "about", "contact"] } };
+  assert.deepEqual(cvBuild.buildSiteData(custom, { dir: EXAMPLE }).website.sections, ["experience", "about", "contact"]);
+  const wrong = { ...data, website: { ...data.website, sections: ["about", "work"] } };
+  assert.throws(() => cvBuild.buildSiteData(wrong, { dir: EXAMPLE }), /unknown section work/);
+});
+
+test("website.engagements picks and orders the engagement cards", () => {
+  const example = cvBuild.loadCv(EXAMPLE).data;
+  const data = { ...example, website: { ...example.website, engagements: undefined } };
+  const ids = (d: unknown) => cvBuild.buildSiteData(d, { dir: EXAMPLE }).engagements.map((e: { id: string }) => e.id);
+  const withSite = data.engagements.filter((e: { site?: { stat?: string } }) => e.site?.stat).map((e: { id: string }) => e.id);
+  assert.deepEqual(ids(data), withSite);
+  const order = [...withSite].reverse().slice(0, 2);
+  assert.deepEqual(ids({ ...data, website: { ...data.website, engagements: order } }), order);
+  const hidden = data.engagements.map((e: { id: string }) => (e.id === order[0] ? { ...e, selected: false } : e));
+  assert.deepEqual(ids({ ...data, engagements: hidden, website: { ...data.website, engagements: order } }), order);
+  assert.equal(ids({ ...data, engagements: hidden }).includes(order[0]), false);
+  assert.throws(() => ids({ ...data, website: { ...data.website, engagements: ["nope"] } }), /unknown engagement id nope/);
+  const noStat = data.engagements.map((e: { id: string }) => (e.id === order[0] ? { ...e, site: undefined } : e));
+  assert.throws(() => ids({ ...data, engagements: noStat, website: { ...data.website, engagements: order } }), /has no site.stat/);
+});

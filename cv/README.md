@@ -55,7 +55,7 @@ cv/private/                  (or cv/example/)
 
 * `person`: name, headline, tagline, contact details, `site_url`, the website texts, the avatar (`avatar_style: circle` or `cutout`) and optionally `og_image` (see Link preview image). On the website, `availability` is the badge above the name, `hero_text` the lines below it (a line break in the YAML is kept), `contact_text` the text of the contact block. `email` and `linkedin` give the buttons in the hero, the contact block and the navigation bar.
 * `summary`: paragraphs for the website and the CVs. Markdown links work on the website and become plain text in the PDFs.
-* `engagements`: the "Selected engagements" block. `text` is the full version, `cv_text` the short one for the PDFs. An optional `site:` block (`stat`, `stat_label`, `from`, `to`) adds the engagement as a card on the website, between About and Experience: `stat` is the big number or word, `stat_label` explains it, `to: present` shows an "Ongoing" badge. The website shows only engagements that have `site.stat`, so without any `site:` block there is no such section. `selected: false` hides an engagement from the website. A title written as `Name, Organisation` shows the organisation on the card, or set `site.name` and `site.org`.
+* `engagements`: the "Selected engagements" block. `text` is the full version, `cv_text` the short one for the PDFs. An optional `site:` block (`stat`, `stat_label`, `from`, `to`) makes the engagement a card on the website: `stat` is the big number or word, `stat_label` explains it, `to: present` shows an "Ongoing" badge. The card shows the stat, the title and the period, and its "Details" button opens the full `text`. `cv_text` is never shown on the website. Without `website.engagements`, the website shows every engagement that has `site.stat`, in `cv.yaml` order, except `selected: false`. A title written as `Name, Organisation` shows the organisation on the card, or set `site.name` and `site.org`.
 * `experience`: employers (`org`, `location`, `period_text`, `note`, `href`, `logo`) with `roles`. `qualifier` adds a label such as "agency" in the PDFs, `full_note` is a longer note for the master CV. Per role:
   * `bullets`: the full text, used on the website and in the master CV.
   * `cv_bullets`: the condensed text for the PDFs. If absent, `bullets` is used. `[[Tech: ...]]` renders as a grey inline note.
@@ -65,7 +65,10 @@ cv/private/                  (or cv/example/)
 * `skill_badges`: badges on the website. Known names get an icon (see `src/data/resume.tsx`).
 * `education`, `certifications`, `languages`, `interests`. An `education` or `certifications` entry can have a `logo` for the website: an image in `public/`, written like the avatar (`/logos/acme.svg`), or a full URL.
 * `ai_projects` (optional): a free section for the master CV with `heading`, `items` (`title`, `text`) and `todo`.
-* `website` (optional): `blog`, `footer`, extra `social` links, `projects`, `hackathons` and `photos`. A website section without data is hidden. `blog` defaults to off. `footer` is one Markdown line at the bottom of the home page.
+* `website` (optional): the website works like one more profile.
+  * `sections`: the home page sections and their order, from `about`, `engagements`, `experience`, `education`, `skills`, `projects`, `photos`, `hackathons` and `contact`. Without it, all of them in this order. A listed section without data is still hidden.
+  * `engagements`: the ids of the engagement cards, in order, the same as `engagements` in a profile. A listed engagement needs `site.stat` and is shown even with `selected: false`.
+  * `blog` (default off), `footer` (one Markdown line at the bottom of the home page), extra `social` links, `projects`, `hackathons` and `photos`.
 
 ## Photos
 

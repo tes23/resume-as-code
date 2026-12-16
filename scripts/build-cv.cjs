@@ -101,6 +101,9 @@ function encodeEmail(address) {
   return Buffer.from(bytes).toString("base64");
 }
 
+/** Home page sections in their default order. `website.sections` in cv.yaml can pick and reorder them. */
+const SITE_SECTIONS = ["about", "engagements", "experience", "education", "skills", "projects", "photos", "hackathons", "contact"];
+
 /** The data the website needs. Only what the site shows: no phone number, no CV-only fields. */
 function buildSiteData(data, { dir }) {
   const P = data.person ?? {};
@@ -136,24 +139,38 @@ function buildSiteData(data, { dir }) {
   const W = data.website ?? {};
   const hackathons = W.hackathons ?? {};
   const photos = W.photos ?? {};
-  // Website cards for the "Selected engagements" block. Only engagements with a `site.stat` are shown,
-  // so a cv.yaml without `site:` blocks gets no engagements section. `selected: false` hides one from the website.
-  const engagements = list(data.engagements)
-    .filter((e) => e.selected !== false && e.site && e.site.stat)
-    .map((e) => {
-      const [name, ...org] = String(e.title).split(", ");
-      return {
-        id: e.id,
-        name: e.site.name ?? name,
-        org: e.site.org ?? org.join(", "),
-        period: e.period ?? "",
-        text: e.text ?? "",
-        stat: String(e.site.stat),
-        statLabel: e.site.stat_label ?? "",
-        from: e.site.from != null ? String(e.site.from) : "",
-        to: e.site.to != null ? String(e.site.to) : "",
-      };
+  // The website works like one more profile: `website.sections` picks and orders the sections,
+  // `website.engagements` picks and orders the engagement cards. Without them, the defaults below apply.
+  const sections = W.sections == null ? SITE_SECTIONS : list(W.sections).map(String);
+  for (const s of sections) {
+    if (!SITE_SECTIONS.includes(s)) throw new Error(`website.sections: unknown section ${s} (known: ${SITE_SECTIONS.join(", ")})`);
+  }
+  // Website cards for the "Selected engagements" block. A card needs `site.stat`. Without `website.engagements`,
+  // every engagement with `site.stat` is shown in cv.yaml order, except `selected: false`.
+  // A listed id is shown even with `selected: false`, the same as in a profile.
+  const allEngagements = list(data.engagements);
+  const chosen = W.engagements == null
+    ? allEngagements.filter((e) => e.selected !== false && e.site && e.site.stat)
+    : list(W.engagements).map((id) => {
+      const e = allEngagements.find((x) => x.id === id);
+      if (!e) throw new Error(`website.engagements: unknown engagement id ${id}`);
+      if (!e.site || !e.site.stat) throw new Error(`website.engagements: ${id} has no site.stat, so it cannot be a card`);
+      return e;
     });
+  const engagements = chosen.map((e) => {
+    const [name, ...org] = String(e.title).split(", ");
+    return {
+      id: e.id,
+      name: e.site.name ?? name,
+      org: e.site.org ?? org.join(", "),
+      period: e.period ?? "",
+      text: e.text ?? "",
+      stat: String(e.site.stat),
+      statLabel: e.site.stat_label ?? "",
+      from: e.site.from != null ? String(e.site.from) : "",
+      to: e.site.to != null ? String(e.site.to) : "",
+    };
+  });
   return {
     person: {
       name: P.name,
@@ -178,6 +195,7 @@ function buildSiteData(data, { dir }) {
     languages: list(data.languages).map((l) => `${l.name} (${l.level})`).join(", "),
     website: {
       blog: W.blog === true,
+      sections,
       footer: W.footer ?? "",
       social: list(W.social).map((s) => ({ name: s.name, url: s.url, navbar: s.navbar !== false })),
       projects: list(W.projects).map((p) => ({
