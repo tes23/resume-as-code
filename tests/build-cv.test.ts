@@ -55,8 +55,9 @@ test("the example builds website data without the phone number", () => {
   assert.equal("phone" in site.person, false);
   assert.equal(JSON.stringify(site).includes(data.person.phone), false);
   const roles = data.experience.flatMap((g: { roles: unknown[] }) => g.roles).length;
-  assert.equal(site.work.length, roles);
-  assert.ok(site.work.every((w: { description: string[] }) => w.description.at(-1)?.startsWith("Tech: ")));
+  assert.equal(site.experience.flatMap((b: { roles: unknown[] }) => b.roles).length, roles);
+  assert.ok(site.experience.every((b: { roles: { tech: string[] }[] }) => b.roles.every((r) => r.tech.length > 0)));
+  assert.equal("work" in site, false);
   assert.equal(site.website.blog, true);
   assert.equal(site.website.photos.items.length, 9);
 });
@@ -166,4 +167,48 @@ test("worked_with lists the logo strip, or falls back to the experience companie
   assert.equal(b.showName, true);
   const noName = { ...data, website: { ...data.website, worked_with: [{ logo: "/logos/larkspur.svg" }] } };
   assert.throws(() => cvBuild.buildSiteData(noName, { dir: EXAMPLE }), /needs a name/);
+});
+
+test("experience is grouped by the company the website shows", () => {
+  const data = {
+    person: { name: "T" },
+    experience: [
+      { org: "Big Co", start: "Apr 2012", end: null, logo: "/logos/larkspur.svg", roles: [
+        { id: "a", title: "Lead", start: "Feb 2025", end: null, bullets: ["x"], tech: "Python, CI/CD (GitLab, Jenkins)." },
+        { id: "b", title: "Engineer", start: "Nov 2013", end: "2020" },
+      ] },
+      { org: "Agency", start: "May 2017", end: "Dec 2025", roles: [
+        { id: "c", title: "Consultant", start: "Jan 2025", end: "Jun 2025", site: { company: "Client", logo: "/logos/quayside.svg" } },
+        { id: "d", title: "Line manager", start: "Jan 2023", end: "Dec 2025", site: { company: "Client" } },
+        { id: "e", title: "Product owner", start: "May 2017", end: "Sep 2020" },
+      ] },
+    ],
+  };
+  const exp = cvBuild.buildSiteData(data, { dir: EXAMPLE }).experience;
+  assert.deepEqual(exp.map((b: { company: string }) => b.company), ["Big Co", "Client", "Agency"]);
+  assert.deepEqual([exp[0].start, exp[0].end], ["Apr 2012", null]);
+  assert.deepEqual([exp[1].start, exp[1].end], ["Jan 2023", "Dec 2025"]);
+  assert.deepEqual([exp[2].start, exp[2].end], ["May 2017", "Sep 2020"]);
+  assert.equal(exp[1].logo, "/_cv/logos/quayside.svg");
+  assert.deepEqual(exp[0].roles[0].tech, ["Python", "CI/CD (GitLab, Jenkins)"]);
+  assert.deepEqual(exp[0].roles[1].tech, []);
+  assert.equal("badges" in exp[1], false);
+});
+
+test("splitList and monthIndex", () => {
+  assert.deepEqual(cvBuild.splitList("A, B (c, d), E."), ["A", "B (c, d)", "E"]);
+  assert.deepEqual(cvBuild.splitList(""), []);
+  assert.ok(cvBuild.monthIndex("Feb 2025") > cvBuild.monthIndex("Jan 2025"));
+  assert.ok(cvBuild.monthIndex("2020", true) > cvBuild.monthIndex("Nov 2020"));
+  assert.ok(cvBuild.monthIndex("2020") < cvBuild.monthIndex("Feb 2020"));
+});
+
+test("website.logos: false hides every logo on the website", () => {
+  const { data } = cvBuild.loadCv(EXAMPLE);
+  const site = cvBuild.buildSiteData({ ...data, website: { ...data.website, logos: false } }, { dir: EXAMPLE });
+  assert.ok(site.experience.every((b: { logo: string }) => b.logo === ""));
+  assert.ok(site.education.every((e: { logoUrl: string }) => e.logoUrl === ""));
+  assert.ok(site.website.workedWith.every((w: { logo: string; showName: boolean }) => w.logo === "" && w.showName));
+  const shown = cvBuild.buildSiteData(data, { dir: EXAMPLE });
+  assert.ok(shown.experience.every((b: { logo: string }) => b.logo.startsWith("/_cv/")));
 });

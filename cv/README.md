@@ -57,11 +57,11 @@ cv/private/                  (or cv/example/)
 * `summary`: paragraphs for the website and the CVs. Markdown links work on the website and become plain text in the PDFs. On the website the first paragraph is shown larger. Write a paragraph as `{ text: ..., site: false }` to keep it off the website (for example numbers the highlights already show) or with `cv: false` to keep it out of the PDFs. The PDFs join the paragraphs into one, so splitting a paragraph does not change them. The master CV has every paragraph.
 * `highlights`: big numbers (`stat`, `label`) in a strip below the website hero. The master CV lists them too.
 * `engagements`: the "Selected engagements" block. `text` is the full version, `cv_text` the short one for the PDFs. An optional `site:` block (`stat`, `stat_label`, `from`, `to`) makes the engagement a card on the website: `stat` is the big number or word, `stat_label` explains it, `to: present` shows an "Ongoing" badge. The card shows the stat, the title and the period, and its "Details" button opens the full `text`. `cv_text` is never shown on the website. Without `website.engagements`, the website shows every engagement that has `site.stat`, in `cv.yaml` order, except `selected: false`. A title written as `Name, Organisation` shows the organisation on the card, or set `site.name` and `site.org`.
-* `experience`: employers (`org`, `location`, `period_text`, `note`, `href`, `logo`) with `roles`. `qualifier` adds a label such as "agency" in the PDFs, `full_note` is a longer note for the master CV. Per role:
+* `experience`: employers (`org`, `location`, `period_text`, `note`, `href`, `logo`) with `roles`. `qualifier` adds a label such as "agency" in the PDFs, `full_note` is a longer note for the master CV. On the website, neighbouring roles of the same company form one block with the logo, the name and the dates (the employer's `start` and `end` when the block has all its roles, otherwise the span of the roles). Each role opens to show its `bullets` and `tech`. Per role:
   * `bullets`: the full text, used on the website and in the master CV.
   * `cv_bullets`: the condensed text for the PDFs. If absent, `bullets` is used. `[[Tech: ...]]` renders as a grey inline note.
-  * `tech`: technology line.
-  * `cv: false` hides the role from every CV. `site:` overrides company, link, badges and logo on the website.
+  * `tech`: technology line, comma separated. The website shows each item as a chip.
+  * `cv: false` hides the role from every CV. `site:` overrides company, link and logo on the website; a role with another `site.company` gets its own block, for example client work done through an agency.
 * `skills`: `cv_text` shortens an entry for the PDFs, `cv: false` keeps it on the website only.
 * `skill_badges`: badges on the website. Known names get an icon (see `src/data/resume.tsx`).
 * `education`, `certifications`, `languages`, `interests`. An `education` or `certifications` entry can have a `logo` for the website: an image in `public/`, written like the avatar (`/logos/acme.svg`), or a full URL.
@@ -70,6 +70,7 @@ cv/private/                  (or cv/example/)
   * `sections`: the home page sections and their order, from `highlights`, `about`, `worked_with`, `engagements`, `experience`, `education`, `skills`, `projects`, `photos`, `hackathons` and `contact`. Without it, all of them in this order. A listed section without data is still hidden.
   * `engagements`: the ids of the engagement cards, in order, the same as `engagements` in a profile. A listed engagement needs `site.stat` and is shown even with `selected: false`.
   * `worked_with`: the moving logo strip below About. Each item has a `name` and optionally `logo`, `logo_dark` (for dark mode; without it the logo sits on a light plate), `show_name: true` (the name next to the logo, useful for a mark without text) and `scale` (size correction). Logos keep their colours and proportions; their height follows their shape so wide and square logos look about the same size. Without `worked_with`, the companies of `experience` with their logos and names are used. The strip stops under the pointer and stands still for visitors who prefer reduced motion. Logos work best as SVG or as PNG with a transparent background.
+  * `logos: false` hides every logo on the website (experience, education, the logo strip); the lists show initials instead.
   * `blog` (default off), `footer` (one Markdown line at the bottom of the home page), extra `social` links, `projects`, `hackathons` and `photos`.
 
 ## Photos
