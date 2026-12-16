@@ -1,28 +1,18 @@
 /* eslint-disable @next/next/no-img-element */
 import { Badge } from "@/components/ui/badge";
 import { DATA } from "@/data/resume";
+import SectionHeading from "@/components/section-heading";
 import { url } from "@/lib/url";
 import { Timeline, TimelineItem, TimelineConnectItem } from "@/components/timeline";
 
 export default function HackathonsSection() {
   return (
     <section id="hackathons" className="overflow-hidden">
-      <div className="flex min-h-0 flex-col gap-y-8 w-full">
-        <div className="flex flex-col gap-y-4 items-center justify-center">
-          <div className="flex items-center w-full">
-            <div className="flex-1 h-px bg-linear-to-r from-transparent from-5% via-border via-95% to-transparent" />
-            <div className="border bg-primary z-10 rounded-xl px-4 py-1">
-              <span className="text-background text-sm font-medium">{DATA.sections.hackathons.label}</span>
-            </div>
-            <div className="flex-1 h-px bg-linear-to-l from-transparent from-5% via-border via-95% to-transparent" />
-          </div>
-          <div className="flex flex-col gap-y-3 items-center justify-center">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">{DATA.sections.hackathons.heading}</h2>
-            <p className="text-muted-foreground md:text-lg/relaxed lg:text-base/relaxed xl:text-lg/relaxed text-balance text-center">
-              {DATA.sections.hackathons.text.replace("{count}", String(DATA.hackathons.length))}
-            </p>
-          </div>
-        </div>
+      <div className="flex min-h-0 flex-col gap-y-6 w-full">
+        <SectionHeading
+          title={DATA.sections.hackathons.heading}
+          text={DATA.sections.hackathons.text.replace("{count}", String(DATA.hackathons.length))}
+        />
         <Timeline>
           {DATA.hackathons.map((hackathon) => (
             <TimelineItem key={hackathon.title + hackathon.dates} className="w-full flex items-start justify-between gap-10">

@@ -82,7 +82,6 @@ export const DATA = {
     projects: {
       order: 5,
       enabled: W.projects.length > 0,
-      label: "My Projects",
       heading: "Check out my latest work",
       text: "A few things I have built outside my day job.",
     },
@@ -90,7 +89,6 @@ export const DATA = {
     hackathons: {
       order: 7,
       enabled: W.hackathons.items.length > 0,
-      label: "Hackathons",
       heading: W.hackathons.heading || "Hackathons",
       text: W.hackathons.text,
     },
