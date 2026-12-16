@@ -12,9 +12,12 @@ import PhotosSection from "@/components/section/photos-section";
 import ProjectsSection from "@/components/section/projects-section";
 import WorkSection from "@/components/section/work-section";
 import SectionHeading from "@/components/section-heading";
+import EmailButton from "@/components/email-button";
+import { Icons } from "@/components/icons";
 import { ArrowUpRight } from "lucide-react";
 
 const BLUR_FADE_DELAY = 0.04;
+const heroButton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium transition-colors cursor-pointer";
 
 const sectionComponents: Record<string, React.ReactNode> = {
   about: (
@@ -151,8 +154,16 @@ export default function HomePage() {
     <main className="min-h-dvh flex flex-col gap-16 sm:gap-20 relative">
       <section id="hero">
         <div className="w-full space-y-8">
-          <div className="gap-2 gap-y-6 flex flex-col md:flex-row justify-between">
+          <div className="gap-2 gap-y-6 flex flex-col md:flex-row md:items-center justify-between">
             <div className="gap-2 flex flex-col order-2 md:order-1">
+              {DATA.availability && (
+                <BlurFade delay={BLUR_FADE_DELAY}>
+                  <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-600/30 bg-emerald-600/10 px-3 py-1 text-sm font-medium text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-400">
+                    <span className="size-2 rounded-full bg-current shadow-[0_0_0_3px] shadow-emerald-600/20" />
+                    {DATA.availability}
+                  </span>
+                </BlurFade>
+              )}
               <BlurFadeText
                 delay={BLUR_FADE_DELAY}
                 className="text-3xl font-semibold tracking-tighter sm:text-4xl lg:text-5xl"
@@ -164,11 +175,30 @@ export default function HomePage() {
                 delay={BLUR_FADE_DELAY}
                 text={DATA.description}
               />
+              <BlurFade delay={BLUR_FADE_DELAY * 2}>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <EmailButton className={heroButton + " bg-primary text-primary-foreground hover:bg-primary/90"}>
+                    <Icons.email className="size-4" />
+                    {DATA.hero.emailLabel}
+                  </EmailButton>
+                  {DATA.contact.linkedin && (
+                    <a
+                      className={heroButton + " border border-border bg-background hover:bg-muted"}
+                      href={DATA.contact.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Icons.linkedin className="size-4" />
+                      LinkedIn
+                    </a>
+                  )}
+                </div>
+              </BlurFade>
             </div>
             <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2">
               {DATA.avatarStyle === "cutout" && DATA.avatarUrl ? (
                 // Transparent cut-out: no overflow clipping, so the hair can pop out of the circle.
-                <div className="relative size-24 shrink-0 md:size-32">
+                <div className="relative size-24 shrink-0 md:size-36 lg:size-44">
                   <img
                     alt={DATA.name}
                     src={url(DATA.avatarUrl)}
@@ -176,7 +206,7 @@ export default function HomePage() {
                   />
                 </div>
               ) : (
-                <Avatar className="size-24 md:size-32 border rounded-full shadow-lg ring-4 ring-muted">
+                <Avatar className="size-24 md:size-36 lg:size-44 border rounded-full shadow-lg ring-4 ring-muted">
                   {DATA.avatarUrl && <AvatarImage alt={DATA.name} src={url(DATA.avatarUrl)} />}
                   <AvatarFallback>{DATA.initials}</AvatarFallback>
                 </Avatar>
@@ -190,6 +220,23 @@ export default function HomePage() {
           {sectionComponents[key]}
         </React.Fragment>
       ))}
+      {DATA.footer && (
+        <footer className="-mt-6 text-center text-sm text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-border [&_a]:underline-offset-4 hover:[&_a]:decoration-foreground">
+          <Markdown
+            urlTransform={(href) => url(defaultUrlTransform(href))}
+            components={{
+              p: ({ children }) => <p>{children}</p>,
+              a: ({ href, children }) => (
+                <a href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">
+                  {children}
+                </a>
+              ),
+            }}
+          >
+            {DATA.footer}
+          </Markdown>
+        </footer>
+      )}
     </main>
   );
 }

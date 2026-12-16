@@ -63,7 +63,7 @@ The example shows Elena Everhart, a fictional person. Every name, company and li
       <br>
       <b>🔒 Private by design</b>
       <br><br>
-      Your data lives in <code>cv/private/</code>, which git ignores. A git hook blocks commits that contain your name, employers or phone number.
+      Your data lives in <code>cv/private/</code>, which git ignores. A git hook blocks commits that contain your name, employers or phone number. The e-mail address on the website is encoded and put together only on click, so spam robots cannot harvest it.
       <br><br>
     </td>
   </tr>

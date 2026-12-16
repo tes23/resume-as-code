@@ -89,6 +89,18 @@ function siteAsset(value, dir) {
 
 // ---------------------------------------------------------------- website data
 
+/**
+ * The e-mail address never appears as plain text in the website data, the HTML or the JavaScript.
+ * It is stored XOR-ed and base64 encoded, and src/lib/email.ts puts it together when a visitor clicks.
+ * This is obfuscation against address-harvesting robots, not encryption.
+ */
+const EMAIL_KEY = "resume-as-code";
+function encodeEmail(address) {
+  if (!address) return "";
+  const bytes = Buffer.from(String(address), "utf8").map((b, i) => b ^ EMAIL_KEY.charCodeAt(i % EMAIL_KEY.length));
+  return Buffer.from(bytes).toString("base64");
+}
+
 /** The data the website needs. Only what the site shows: no phone number, no CV-only fields. */
 function buildSiteData(data, { dir }) {
   const P = data.person ?? {};
@@ -147,7 +159,8 @@ function buildSiteData(data, { dir }) {
       name: P.name,
       headline: P.headline ?? "",
       location: P.location ?? "",
-      email: P.email ?? "",
+      emailCode: encodeEmail(P.email),
+      availability: P.availability ?? "",
       linkedin: P.linkedin ?? "",
       siteUrl: P.site_url ?? "",
       heroText: P.hero_text ?? "",
@@ -165,6 +178,7 @@ function buildSiteData(data, { dir }) {
     languages: list(data.languages).map((l) => `${l.name} (${l.level})`).join(", "),
     website: {
       blog: W.blog === true,
+      footer: W.footer ?? "",
       social: list(W.social).map((s) => ({ name: s.name, url: s.url, navbar: s.navbar !== false })),
       projects: list(W.projects).map((p) => ({
         title: p.title,
@@ -424,7 +438,7 @@ async function main(args) {
 }
 
 module.exports = {
-  parseArgs, resolveCvDir, loadCv, siteAsset, buildSiteData, copySiteAssets, buildMasterMarkdown, cvHtml, countPdfPages, buildPdfs, main,
+  parseArgs, resolveCvDir, loadCv, siteAsset, encodeEmail, buildSiteData, copySiteAssets, buildMasterMarkdown, cvHtml, countPdfPages, buildPdfs, main,
 };
 
 if (require.main === module) {
