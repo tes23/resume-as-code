@@ -70,7 +70,10 @@ export const DATA = {
   description: P.heroText,
   // Badge above the name, from person.availability. Empty: no badge.
   availability: P.availability,
-  summary: cv.summary.join("\n\n"),
+  // Website paragraphs of the summary; the first one is shown larger.
+  summary: cv.summary,
+  highlights: cv.highlights,
+  workedWith: W.workedWith,
   avatarUrl: P.avatar,
   avatarStyle: P.avatarStyle,
   // The card drawn by the build (or person.og_image), else the generic image in public/.
@@ -79,7 +82,11 @@ export const DATA = {
   // Order and choice come from website.sections in cv.yaml (see SITE_SECTIONS in scripts/build-cv.cjs).
   // A listed section is shown only when it has content.
   sections: {
+    // The strip of big numbers below the hero (`highlights` in cv.yaml).
+    highlights: { order: order("highlights"), enabled: shown("highlights", cv.highlights.length > 0) },
     about: { order: order("about"), enabled: shown("about", cv.summary.length > 0), heading: "About" },
+    // The moving logo strip (website.worked_with, or the companies of `experience`).
+    worked_with: { order: order("worked_with"), enabled: shown("worked_with", W.workedWith.length > 0), heading: "Worked with" },
     // Engagement cards need `site.stat` in cv.yaml; website.engagements picks and orders them.
     engagements: {
       order: order("engagements"),

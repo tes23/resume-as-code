@@ -24,10 +24,25 @@ person:
   # og_image: /og.png
 
 # Paragraphs for the website "About" section and the CV summary (unless a profile has its own summary).
+# On the website the first paragraph is shown larger. A paragraph can also be written as
+#   - text: The paragraph.
+#     site: false     # not on the website, for example numbers the highlights already show
+# or with `cv: false` to keep it out of the PDFs. The master CV always has every paragraph.
 summary:
   - I lead platform and product engineering teams. For the last four years I have managed the platform group at [Larkspur Logistics](https://larkspur.example.com), where we run the pricing and routing services behind every shipment.
   - Before that I spent five years building payment systems at Quayside Payments, from a single monolith to a set of event-driven services.
   - I care about clear ownership, small releases and documentation that people actually read.
+
+# Big numbers in a strip below the website hero (also listed in the master CV). Leave it out for no strip.
+highlights:
+  - stat: 10+ yrs
+    label: building software
+  - stat: "11"
+    label: engineers hired into the platform group
+  - stat: 3 teams
+    label: coordinated on the route pricing rebuild
+  - stat: "0"
+    label: downtime in the payments migration
 
 # "Selected engagements" block. `text` is the full version, `cv_text` the short one for the PDFs.
 # An item with a `site:` block can also be a card on the website (the first card is wide). The card shows
@@ -218,10 +233,18 @@ website:
   blog: true
   # The home page sections and their order, like `sections` in a profile. Leave it out for all of them
   # in this order. A listed section without data is still hidden.
-  sections: [about, engagements, experience, education, skills, projects, photos, hackathons, contact]
+  sections: [highlights, about, worked_with, engagements, experience, education, skills, projects, photos, hackathons, contact]
   # The engagement cards and their order (ids from `engagements` above). Leave it out for every item
   # that has `site.stat`, in the order above.
   engagements: [payments, pricing, hiring]
+  # The moving "Worked with" logo strip below About. Leave it out to use the companies of `experience`
+  # with their logos and names. Or list them yourself:
+  # worked_with:
+  #   - name: Larkspur Logistics
+  #     logo: /logos/larkspur.svg
+  #     show_name: true          # show the name next to the logo (useful for a mark without text)
+  #     logo_dark: /logos/larkspur-white.svg   # optional logo for dark mode
+  #     scale: 1.1               # optional size correction
   # One Markdown line at the bottom of the home page. Leave it out for no footer.
   footer: "This site is generated from one YAML file with [resume-as-code](https://github.com/tes23/resume-as-code)."
   # Extra links in the navigation bar. LinkedIn and e-mail come from `person`.

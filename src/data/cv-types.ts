@@ -71,7 +71,8 @@ export interface CvSiteData {
     avatarStyle: "circle" | "cutout";
     ogImage: string; // link-preview image, empty when the page should use /og_image.png
   };
-  summary: string[];
+  summary: string[]; // the paragraphs for the website (without `site: false`)
+  highlights: { stat: string; label: string }[];
   engagements: CvEngagement[];
   work: CvWork[];
   education: CvEducation[];
@@ -81,6 +82,7 @@ export interface CvSiteData {
   website: {
     blog: boolean;
     sections: string[]; // home page sections in display order (website.sections)
+    workedWith: { name: string; logo: string; logoDark: string; showName: boolean; scale: number }[];
     footer: string; // Markdown line at the bottom of the home page, empty for none
     social: { name: string; url: string; navbar: boolean }[];
     projects: CvProject[];
