@@ -1,16 +1,23 @@
 // Shape of src/data/cv.generated.json, written by scripts/build-cv.cjs (buildSiteData).
 // Declared here so type checking does not depend on what a particular cv.yaml contains.
 
-export interface CvWork {
+// One company block of the Experience section: neighbouring roles with the same company shown on the website.
+export interface CvExperienceRole {
+  id: string;
+  title: string;
+  start: string;
+  end: string | null; // null: ongoing
+  bullets: string[];
+  tech: string[];
+}
+
+export interface CvExperience {
   company: string;
   href: string;
-  badges: string[];
-  location: string;
-  title: string;
-  logoUrl: string;
+  logo: string; // empty: no logo, or website.logos is false
   start: string;
-  end: string | null;
-  description: string[];
+  end: string | null; // null: ongoing
+  roles: CvExperienceRole[];
 }
 
 export interface CvEngagement {
@@ -74,7 +81,7 @@ export interface CvSiteData {
   summary: string[]; // the paragraphs for the website (without `site: false`)
   highlights: { stat: string; label: string }[];
   engagements: CvEngagement[];
-  work: CvWork[];
+  experience: CvExperience[];
   education: CvEducation[];
   skillBadges: string[];
   skillGroups: [string, string][];

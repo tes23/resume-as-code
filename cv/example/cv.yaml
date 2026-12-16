@@ -160,9 +160,13 @@ experience:
           - Designed the services that took over payment processing from the monolith.
           - Reduced merchant onboarding from two weeks to two days.
         tech: Java, Kotlin, PostgreSQL, Kafka
-        # Optional website overrides for one role: company name, link, badges and logo.
-        site:
-          badges: [Payments]
+        # Optional website overrides for one role: company name, link and logo. A role with another
+        # company gets its own block in the website's Experience section, for example client work
+        # done through an agency:
+        # site:
+        #   company: Client name
+        #   href: https://client.example.com
+        #   logo: /logos/client.svg
 
   - id: fernhill
     org: Fernhill Software
@@ -245,6 +249,9 @@ website:
   #     show_name: true          # show the name next to the logo (useful for a mark without text)
   #     logo_dark: /logos/larkspur-white.svg   # optional logo for dark mode
   #     scale: 1.1               # optional size correction
+  # `logos: false` hides every logo on the website (experience, education, the logo strip);
+  # the lists then show initials instead. Useful when a company objects to its logo being shown.
+  # logos: false
   # One Markdown line at the bottom of the home page. Leave it out for no footer.
   footer: "This site is generated from one YAML file with [resume-as-code](https://github.com/tes23/resume-as-code)."
   # Extra links in the navigation bar. LinkedIn and e-mail come from `person`.

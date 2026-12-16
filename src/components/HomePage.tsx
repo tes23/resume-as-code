@@ -11,6 +11,7 @@ import HackathonsSection from "@/components/section/hackathons-section";
 import PhotosSection from "@/components/section/photos-section";
 import ProjectsSection from "@/components/section/projects-section";
 import WorkSection from "@/components/section/work-section";
+import LogoMark from "@/components/logo-mark";
 import HighlightsSection from "@/components/section/highlights-section";
 import WorkedWithSection from "@/components/section/worked-with-section";
 import SectionHeading from "@/components/section-heading";
@@ -70,10 +71,10 @@ const sectionComponents: Record<string, React.ReactNode> = {
       </div>
     </section>
   ),
-  work: (
+  experience: (
     <section id="work">
       <div className="flex min-h-0 flex-col gap-y-6">
-        <SectionHeading title={DATA.sections.work.heading} delay={BLUR_FADE_DELAY * 5} />
+        <SectionHeading title={DATA.sections.experience.heading} delay={BLUR_FADE_DELAY * 5} />
         <BlurFade delay={BLUR_FADE_DELAY * 6}>
           <WorkSection />
         </BlurFade>
@@ -94,15 +95,7 @@ const sectionComponents: Record<string, React.ReactNode> = {
                 className="flex items-center gap-x-3 justify-between group"
               >
                 <div className="flex items-center gap-x-3 flex-1 min-w-0">
-                  {education.logoUrl ? (
-                    <img
-                      src={url(education.logoUrl)}
-                      alt={education.school}
-                      className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border overflow-hidden object-contain flex-none"
-                    />
-                  ) : (
-                    <div className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border bg-muted flex-none" />
-                  )}
+                  <LogoMark src={education.logoUrl} name={education.school} className="size-8 text-[10px] md:size-10 md:text-xs" />
                   <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                     <div className="font-semibold leading-none flex items-center gap-2">
                       {education.school}

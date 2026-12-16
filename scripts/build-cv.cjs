@@ -109,6 +109,29 @@ const paragraphText = (p) => (typeof p === "string" ? p : String(p.text ?? ""));
 const summaryFor = (data, target) =>
   list(data.summary).filter((p) => typeof p === "string" || p[target] !== false).map(paragraphText);
 
+/** "Java/Spring Boot, CI/CD (GitLab, Jenkins), Redis." -> ["Java/Spring Boot", "CI/CD (GitLab, Jenkins)", "Redis"] */
+function splitList(text) {
+  if (!text) return [];
+  const items = [];
+  let depth = 0, current = "";
+  for (const ch of String(text).trim().replace(/\.$/, "")) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (ch === "," && depth === 0) { items.push(current); current = ""; } else current += ch;
+  }
+  items.push(current);
+  return items.map((i) => i.trim()).filter(Boolean);
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** "Feb 2025" or "2020" as a comparable number. A bare year counts as January, or as December for an end date. */
+function monthIndex(text, isEnd = false) {
+  const m = String(text ?? "").match(/(?:([a-z]{3})[a-z]*\.?\s+)?(\d{4})/i);
+  if (!m) return isEnd ? -Infinity : Infinity;
+  const month = m[1] ? MONTHS.indexOf(m[1].toLowerCase()) : isEnd ? 11 : 0;
+  return Number(m[2]) * 12 + Math.max(0, month);
+}
+
 /** Home page sections in their default order. `website.sections` in cv.yaml can pick and reorder them. */
 const SITE_SECTIONS = ["highlights", "about", "worked_with", "engagements", "experience", "education", "skills", "projects", "photos", "hackathons", "contact"];
 
@@ -116,35 +139,52 @@ const SITE_SECTIONS = ["highlights", "about", "worked_with", "engagements", "exp
 function buildSiteData(data, { dir }) {
   const P = data.person ?? {};
   const asset = (v) => siteAsset(v, dir);
-  const work = [];
+  const W = data.website ?? {};
+  // `website.logos: false` hides every logo on the website (experience, education, the logo strip).
+  // The experience and education lists then show the initials of the name instead.
+  const logo = (v) => (W.logos === false ? "" : asset(v ?? ""));
+  // Experience grouped by the company the website shows (`site.company`, else `org`): neighbouring roles
+  // of the same company form one block. A block that holds every role of one employer uses the employer's
+  // dates, otherwise the dates span its roles.
+  const blocks = [];
   for (const g of list(data.experience)) {
     for (const r of list(g.roles)) {
       const s = r.site || {};
-      const description = [...list(r.bullets)];
-      if (r.tech) description.push(`Tech: ${r.tech}`);
-      work.push({
-        company: s.company ?? g.org,
-        href: s.href ?? g.href ?? "",
-        badges: s.badges ?? [],
-        location: g.location ?? "",
+      const company = s.company ?? g.org;
+      let block = blocks.at(-1);
+      if (!block || block.company !== company) {
+        block = { company, href: s.href ?? g.href ?? "", logo: logo(s.logo ?? g.logo), roles: [], employers: new Set() };
+        blocks.push(block);
+      }
+      block.employers.add(g);
+      block.roles.push({
+        id: String(r.id ?? r.title),
         title: r.title,
-        logoUrl: asset(s.logo ?? g.logo ?? ""),
-        start: r.start,
-        end: r.end ?? null,
-        description,
+        start: r.start != null ? String(r.start) : "",
+        end: r.end != null ? String(r.end) : null,
+        bullets: list(r.bullets),
+        tech: splitList(r.tech),
       });
     }
   }
+  const experience = blocks.map(({ employers, ...b }) => {
+    const [g] = employers;
+    const whole = employers.size === 1 && list(g.roles).length === b.roles.length && g.start != null;
+    if (whole) return { ...b, start: String(g.start), end: g.end != null ? String(g.end) : null };
+    const first = b.roles.reduce((a, r) => (monthIndex(r.start) < monthIndex(a.start) ? r : a));
+    const ongoing = b.roles.some((r) => r.end == null);
+    const last = b.roles.reduce((a, r) => (monthIndex(r.end, true) > monthIndex(a.end, true) ? r : a));
+    return { ...b, start: first.start, end: ongoing ? null : last.end };
+  });
   const education = [
     ...list(data.education).map((e) => ({
-      school: e.school, href: e.href ?? "", degree: e.degree, logoUrl: asset(e.logo ?? ""), start: String(e.start), end: String(e.end),
+      school: e.school, href: e.href ?? "", degree: e.degree, logoUrl: logo(e.logo), start: String(e.start), end: String(e.end),
     })),
     ...list(data.certifications).map((c) => ({
-      school: c.issuer, href: c.href ?? "", degree: c.name, logoUrl: asset(c.logo ?? ""),
+      school: c.issuer, href: c.href ?? "", degree: c.name, logoUrl: logo(c.logo),
       start: String(c.date).slice(-4), end: String(c.date).slice(-4),
     })),
   ];
-  const W = data.website ?? {};
   const hackathons = W.hackathons ?? {};
   const photos = W.photos ?? {};
   // The website works like one more profile: `website.sections` picks and orders the sections,
@@ -178,9 +218,9 @@ function buildSiteData(data, { dir }) {
     if (!w || !w.name) throw new Error("website.worked_with: every item needs a name");
     return {
       name: String(w.name),
-      logo: asset(w.logo ?? ""),
-      logoDark: asset(w.logo_dark ?? ""),
-      showName: w.show_name === true || !w.logo,
+      logo: logo(w.logo),
+      logoDark: logo(w.logo_dark),
+      showName: w.show_name === true || !w.logo || W.logos === false,
       scale: w.scale != null ? Number(w.scale) : 1,
     };
   });
@@ -216,7 +256,7 @@ function buildSiteData(data, { dir }) {
     summary: summaryFor(data, "site"),
     highlights: list(data.highlights).map((h) => ({ stat: String(h.stat ?? ""), label: h.label ?? "" })),
     engagements,
-    work,
+    experience,
     education,
     skillBadges: list(data.skill_badges),
     skillGroups: list(data.skills).map((s) => [s.label, s.text]),
@@ -490,7 +530,7 @@ async function main(args) {
 }
 
 module.exports = {
-  parseArgs, resolveCvDir, loadCv, siteAsset, encodeEmail, buildSiteData, copySiteAssets, buildMasterMarkdown, cvHtml, countPdfPages, buildPdfs, main,
+  parseArgs, resolveCvDir, loadCv, siteAsset, encodeEmail, splitList, monthIndex, buildSiteData, copySiteAssets, buildMasterMarkdown, cvHtml, countPdfPages, buildPdfs, main,
 };
 
 if (require.main === module) {

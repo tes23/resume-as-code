@@ -94,7 +94,13 @@ export const DATA = {
       heading: "Selected engagements",
       detailsLabel: "Details",
     },
-    work: { order: order("experience"), enabled: shown("experience", cv.work.length > 0), heading: "Experience", presentLabel: "Present" },
+    experience: {
+      order: order("experience"),
+      enabled: shown("experience", cv.experience.length > 0),
+      heading: "Experience",
+      presentLabel: "Present",
+      techLabel: "Tech",
+    },
     education: { order: order("education"), enabled: shown("education", cv.education.length > 0), heading: "Education & certifications" },
     skills: { order: order("skills"), enabled: shown("skills", cv.skillBadges.length + cv.skillGroups.length > 0), heading: "Skills" },
     projects: {
@@ -134,7 +140,7 @@ export const DATA = {
   contact: { emailCode: P.emailCode, linkedin: P.linkedin, social },
   // Markdown line at the bottom of the home page (website.footer). Empty: no footer.
   footer: W.footer,
-  work: cv.work,
+  experience: cv.experience,
   engagements: cv.engagements,
   education: cv.education,
   projects: W.projects.map((p) => ({
