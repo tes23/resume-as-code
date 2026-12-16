@@ -61,7 +61,8 @@ export interface CvSiteData {
     name: string;
     headline: string;
     location: string;
-    email: string;
+    emailCode: string; // the e-mail address, encoded (see encodeEmail in scripts/build-cv.cjs)
+    availability: string;
     linkedin: string;
     siteUrl: string;
     heroText: string;
@@ -79,6 +80,7 @@ export interface CvSiteData {
   languages: string;
   website: {
     blog: boolean;
+    footer: string; // Markdown line at the bottom of the home page, empty for none
     social: { name: string; url: string; navbar: boolean }[];
     projects: CvProject[];
     hackathons: { heading: string; text: string; items: CvHackathon[] };

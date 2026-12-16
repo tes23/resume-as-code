@@ -56,7 +56,6 @@ const W = cv.website;
 const social: Record<string, { name: string; url: string; icon: Icon; navbar: boolean }> = {};
 for (const s of W.social) social[s.name] = { ...s, icon: SOCIAL_ICONS[s.name] ?? Icons.globe };
 if (P.linkedin) social.LinkedIn = { name: "LinkedIn", url: P.linkedin, icon: Icons.linkedin, navbar: true };
-if (P.email) social.email = { name: "Send Email", url: `mailto:${P.email}`, icon: Icons.email, navbar: false };
 
 export const DATA = {
   name: P.headline ? `${P.name} - ${P.headline}` : P.name,
@@ -65,6 +64,8 @@ export const DATA = {
   location: P.location,
   locationLink: `https://www.google.com/maps/place/${encodeURIComponent(P.location)}`,
   description: P.heroText,
+  // Badge above the name, from person.availability. Empty: no badge.
+  availability: P.availability,
   summary: cv.summary.join("\n\n"),
   avatarUrl: P.avatar,
   avatarStyle: P.avatarStyle,
@@ -92,7 +93,16 @@ export const DATA = {
       heading: W.hackathons.heading || "Hackathons",
       text: W.hackathons.text,
     },
-    contact: { order: 8, enabled: Boolean(P.contactText), label: "Contact", heading: "Get in Touch", text: P.contactText },
+    contact: {
+      order: 8,
+      enabled: Boolean(P.contactText || P.emailCode || P.linkedin),
+      heading: "Get in touch",
+      text: P.contactText,
+      emailLabel: "Email me",
+      // A mailto with this subject instead of a CV download: the PDFs hold contact details the site does not show.
+      cvRequestLabel: "Need my CV? Request it by e-mail",
+      cvRequestSubject: "CV request",
+    },
   },
   photos: W.photos.items,
   skills: cv.skillBadges.map((name) => ({ name, icon: SKILL_ICONS[name] })),
@@ -101,7 +111,12 @@ export const DATA = {
     { href: "/", icon: House, label: "Home" },
     ...(W.blog ? [{ href: "/blog", icon: Library, label: "Blog" }] : []),
   ],
-  contact: { email: P.email, social },
+  // Buttons in the hero. The e-mail button is shown only when person.email is set.
+  hero: { emailLabel: "Get in touch" },
+  // emailCode is the encoded address, decoded only on click (src/lib/email.ts).
+  contact: { emailCode: P.emailCode, linkedin: P.linkedin, social },
+  // Markdown line at the bottom of the home page (website.footer). Empty: no footer.
+  footer: W.footer,
   work: cv.work,
   engagements: cv.engagements,
   education: cv.education,

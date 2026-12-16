@@ -214,6 +214,8 @@ interests: Cycling, open-source mapping, board games
 website:
   # Show the blog (src/content/blog) and its link in the navigation bar.
   blog: true
+  # One Markdown line at the bottom of the home page. Leave it out for no footer.
+  footer: "This site is generated from one YAML file with [resume-as-code](https://github.com/tes23/resume-as-code)."
   # Extra links in the navigation bar. LinkedIn and e-mail come from `person`.
   social:
     - name: GitHub

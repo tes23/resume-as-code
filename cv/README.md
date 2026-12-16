@@ -35,6 +35,7 @@ pnpm dev                                             # preview the site
 * `pnpm cv --only employee` builds the PDFs of one profile. Add `--cv` to skip the website data as well: `pnpm cv --cv --only employee`.
 * Each CV must fit `max_pages` (default 2). The script first shrinks the font slightly (down to 8.8 pt), then reports `TOO LONG`. Shorten `cv_bullets` and `cv_text`, or hide roles in the profile.
 * The website data contains only what the site shows. The phone number is used in the PDFs and the master CV, never on the website.
+* The e-mail address is never plain text on the website. The build stores it encoded, and the page decodes it only when a visitor clicks an e-mail button, so robots that harvest addresses from HTML and JavaScript cannot read it. This is obfuscation, not encryption. The site offers no CV download, because the PDFs hold the phone number. The contact block links "Need my CV? Request it by e-mail", which opens a mail with a ready subject instead.
 
 ## Folder layout
 
@@ -52,7 +53,7 @@ cv/private/                  (or cv/example/)
 
 `cv/example/cv.yaml` has comments on every block. In short:
 
-* `person`: name, headline, tagline, contact details, `site_url`, the website texts, the avatar (`avatar_style: circle` or `cutout`) and optionally `og_image` (see Link preview image).
+* `person`: name, headline, tagline, contact details, `site_url`, the website texts, the avatar (`avatar_style: circle` or `cutout`) and optionally `og_image` (see Link preview image). On the website, `availability` is the badge above the name, `hero_text` the lines below it (a line break in the YAML is kept), `contact_text` the text of the contact block. `email` and `linkedin` give the buttons in the hero, the contact block and the navigation bar.
 * `summary`: paragraphs for the website and the CVs. Markdown links work on the website and become plain text in the PDFs.
 * `engagements`: the "Selected engagements" block. `text` is the full version, `cv_text` the short one for the PDFs. An optional `site:` block (`stat`, `stat_label`, `from`, `to`) adds the engagement as a card on the website, between About and Experience: `stat` is the big number or word, `stat_label` explains it, `to: present` shows an "Ongoing" badge. The website shows only engagements that have `site.stat`, so without any `site:` block there is no such section. `selected: false` hides an engagement from the website. A title written as `Name, Organisation` shows the organisation on the card, or set `site.name` and `site.org`.
 * `experience`: employers (`org`, `location`, `period_text`, `note`, `href`, `logo`) with `roles`. `qualifier` adds a label such as "agency" in the PDFs, `full_note` is a longer note for the master CV. Per role:
@@ -64,7 +65,7 @@ cv/private/                  (or cv/example/)
 * `skill_badges`: badges on the website. Known names get an icon (see `src/data/resume.tsx`).
 * `education`, `certifications`, `languages`, `interests`. An `education` or `certifications` entry can have a `logo` for the website: an image in `public/`, written like the avatar (`/logos/acme.svg`), or a full URL.
 * `ai_projects` (optional): a free section for the master CV with `heading`, `items` (`title`, `text`) and `todo`.
-* `website` (optional): `blog`, extra `social` links, `projects`, `hackathons` and `photos`. A website section without data is hidden. `blog` defaults to off.
+* `website` (optional): `blog`, `footer`, extra `social` links, `projects`, `hackathons` and `photos`. A website section without data is hidden. `blog` defaults to off. `footer` is one Markdown line at the bottom of the home page.
 
 ## Photos
 

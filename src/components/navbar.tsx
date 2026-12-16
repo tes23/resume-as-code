@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/tooltip";
 import { DATA } from "@/data/resume";
 import { url } from "@/lib/url";
+import { openMail } from "@/lib/email";
+import { Icons } from "@/components/icons";
 
 export default function Navbar() {
   return (
@@ -44,6 +46,25 @@ export default function Navbar() {
           orientation="vertical"
           className="h-2/3 m-auto w-px bg-border"
         />
+        {DATA.contact.emailCode && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" aria-label="Email" onClick={() => openMail(DATA.contact.emailCode)}>
+                <DockIcon className="rounded-3xl cursor-pointer size-full bg-background p-0 text-foreground hover:text-foreground hover:bg-muted backdrop-blur-3xl border border-border transition-colors">
+                  <Icons.email className="size-full rounded-sm overflow-hidden object-contain" />
+                </DockIcon>
+              </button>
+            </TooltipTrigger>
+            <TooltipContent
+              side="top"
+              sideOffset={8}
+              className="rounded-xl bg-primary text-primary-foreground px-4 py-2 text-sm shadow-[0_10px_40px_-10px_rgba(0,0,0,0.3)] dark:shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)]"
+            >
+              <p>Email</p>
+              <TooltipArrow className="fill-primary" />
+            </TooltipContent>
+          </Tooltip>
+        )}
         {Object.entries(DATA.contact.social)
           .filter(([_, social]) => social.navbar)
           .map(([name, social], index) => {
