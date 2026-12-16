@@ -99,7 +99,9 @@ test("countPdfPages counts page objects", () => {
 test("website.sections picks and orders the home page sections", () => {
   const { data } = cvBuild.loadCv(EXAMPLE);
   const site = cvBuild.buildSiteData(data, { dir: EXAMPLE });
-  assert.deepEqual(site.website.sections.slice(0, 3), ["about", "engagements", "experience"]);
+  assert.deepEqual(site.website.sections.slice(0, 4), ["highlights", "about", "worked_with", "engagements"]);
+  const defaults = { ...data, website: { ...data.website, sections: undefined } };
+  assert.deepEqual(cvBuild.buildSiteData(defaults, { dir: EXAMPLE }).website.sections.slice(0, 3), ["highlights", "about", "worked_with"]);
   const custom = { ...data, website: { ...data.website, sections: ["experience", "about", "contact"] } };
   assert.deepEqual(cvBuild.buildSiteData(custom, { dir: EXAMPLE }).website.sections, ["experience", "about", "contact"]);
   const wrong = { ...data, website: { ...data.website, sections: ["about", "work"] } };
@@ -120,4 +122,48 @@ test("website.engagements picks and orders the engagement cards", () => {
   assert.throws(() => ids({ ...data, website: { ...data.website, engagements: ["nope"] } }), /unknown engagement id nope/);
   const noStat = data.engagements.map((e: { id: string }) => (e.id === order[0] ? { ...e, site: undefined } : e));
   assert.throws(() => ids({ ...data, engagements: noStat, website: { ...data.website, engagements: order } }), /has no site.stat/);
+});
+
+test("summary paragraphs can stay off the website or out of the PDFs", () => {
+  const { data, profiles } = cvBuild.loadCv(EXAMPLE);
+  const summary = [
+    "Shown everywhere.",
+    { text: "Numbers the strip shows.", site: false },
+    { text: "Website only.", cv: false },
+  ];
+  const d = { ...data, summary };
+  assert.deepEqual(cvBuild.buildSiteData(d, { dir: EXAMPLE }).summary, ["Shown everywhere.", "Website only."]);
+  const employee = profiles.find((p: { id: string }) => p.id === "employee");
+  const html = cvBuild.cvHtml(d, { ...employee, summary: undefined }, { dir: EXAMPLE });
+  assert.ok(html.includes("Shown everywhere. Numbers the strip shows."));
+  assert.equal(html.includes("Website only."), false);
+  const md = cvBuild.buildMasterMarkdown(d);
+  for (const text of ["Shown everywhere.", "Numbers the strip shows.", "Website only."]) assert.ok(md.includes(text));
+});
+
+test("highlights go to the website and the master CV", () => {
+  const { data } = cvBuild.loadCv(EXAMPLE);
+  const site = cvBuild.buildSiteData(data, { dir: EXAMPLE });
+  assert.equal(site.highlights.length, data.highlights.length);
+  assert.ok(site.highlights.every((h: { stat: string; label: string }) => h.stat && h.label));
+  const md = cvBuild.buildMasterMarkdown(data);
+  assert.ok(md.includes("## Highlights"));
+  assert.ok(md.includes(`**${data.highlights[0].stat}**`));
+  assert.deepEqual(cvBuild.buildSiteData({ person: { name: "T" } }, { dir: EXAMPLE }).highlights, []);
+});
+
+test("worked_with lists the logo strip, or falls back to the experience companies", () => {
+  const { data } = cvBuild.loadCv(EXAMPLE);
+  const derived = cvBuild.buildSiteData(data, { dir: EXAMPLE }).website.workedWith;
+  assert.deepEqual(derived.map((w: { name: string }) => w.name), ["Larkspur Logistics", "Quayside Payments", "Fernhill Software"]);
+  assert.ok(derived.every((w: { logo: string; showName: boolean }) => w.logo.startsWith("/_cv/") && w.showName));
+  const listed = { ...data, website: { ...data.website, worked_with: [
+    { name: "Larkspur", logo: "/logos/larkspur.svg", scale: 1.2 },
+    { name: "Text only" },
+  ] } };
+  const [a, b] = cvBuild.buildSiteData(listed, { dir: EXAMPLE }).website.workedWith;
+  assert.deepEqual(a, { name: "Larkspur", logo: "/_cv/logos/larkspur.svg", logoDark: "", showName: false, scale: 1.2 });
+  assert.equal(b.showName, true);
+  const noName = { ...data, website: { ...data.website, worked_with: [{ logo: "/logos/larkspur.svg" }] } };
+  assert.throws(() => cvBuild.buildSiteData(noName, { dir: EXAMPLE }), /needs a name/);
 });

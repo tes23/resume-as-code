@@ -162,6 +162,7 @@ The full guide to `cv.yaml`, profiles, [photos](cv/README.md#photos), the leak c
 | Profile, experience, skills, education, projects, photos, links | `cv/private/cv.yaml` (see `cv/example/cv.yaml`) |
 | CV variants: order, wording, hidden roles, page limit | `cv/private/profiles/*.yaml` |
 | Home page sections, their order and the engagement cards | `website.sections` and `website.engagements` in `cv.yaml` |
+| Big numbers below the hero and the moving logo strip | `highlights` and `website.worked_with` in `cv.yaml` |
 | Website and PDF images | `cv/private/public/` and `cv/private/assets/` |
 | Profile photo for the website and the PDFs | `pnpm avatar <photo>` |
 | Theme colours, font size, posts per page, SEO | `src/data/config.ts` |

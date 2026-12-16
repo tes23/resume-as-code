@@ -101,8 +101,16 @@ function encodeEmail(address) {
   return Buffer.from(bytes).toString("base64");
 }
 
+/**
+ * `summary` paragraphs are plain strings, or `{ text, site: false }` / `{ text, cv: false }` to keep a paragraph
+ * off the website or out of the PDFs. The master CV always has every paragraph.
+ */
+const paragraphText = (p) => (typeof p === "string" ? p : String(p.text ?? ""));
+const summaryFor = (data, target) =>
+  list(data.summary).filter((p) => typeof p === "string" || p[target] !== false).map(paragraphText);
+
 /** Home page sections in their default order. `website.sections` in cv.yaml can pick and reorder them. */
-const SITE_SECTIONS = ["about", "engagements", "experience", "education", "skills", "projects", "photos", "hackathons", "contact"];
+const SITE_SECTIONS = ["highlights", "about", "worked_with", "engagements", "experience", "education", "skills", "projects", "photos", "hackathons", "contact"];
 
 /** The data the website needs. Only what the site shows: no phone number, no CV-only fields. */
 function buildSiteData(data, { dir }) {
@@ -157,6 +165,25 @@ function buildSiteData(data, { dir }) {
       if (!e.site || !e.site.stat) throw new Error(`website.engagements: ${id} has no site.stat, so it cannot be a card`);
       return e;
     });
+  // "Worked with" logo strip. Without `website.worked_with`, the companies of `experience` with their logos,
+  // each once, with the name next to the logo.
+  const companies = [];
+  for (const g of list(data.experience)) {
+    for (const r of list(g.roles)) {
+      const name = (r.site && r.site.company) || g.org;
+      if (name && !companies.some((c) => c.name === name)) companies.push({ name, logo: (r.site && r.site.logo) || g.logo || "", show_name: true });
+    }
+  }
+  const workedWith = (W.worked_with == null ? companies : list(W.worked_with)).map((w) => {
+    if (!w || !w.name) throw new Error("website.worked_with: every item needs a name");
+    return {
+      name: String(w.name),
+      logo: asset(w.logo ?? ""),
+      logoDark: asset(w.logo_dark ?? ""),
+      showName: w.show_name === true || !w.logo,
+      scale: w.scale != null ? Number(w.scale) : 1,
+    };
+  });
   const engagements = chosen.map((e) => {
     const [name, ...org] = String(e.title).split(", ");
     return {
@@ -186,7 +213,8 @@ function buildSiteData(data, { dir }) {
       avatarStyle: P.avatar_style === "cutout" ? "cutout" : "circle",
       ogImage: asset(P.og_image ?? ""), // empty: main() draws a card, or the page falls back to /og_image.png
     },
-    summary: list(data.summary),
+    summary: summaryFor(data, "site"),
+    highlights: list(data.highlights).map((h) => ({ stat: String(h.stat ?? ""), label: h.label ?? "" })),
     engagements,
     work,
     education,
@@ -196,6 +224,7 @@ function buildSiteData(data, { dir }) {
     website: {
       blog: W.blog === true,
       sections,
+      workedWith,
       footer: W.footer ?? "",
       social: list(W.social).map((s) => ({ name: s.name, url: s.url, navbar: s.navbar !== false })),
       projects: list(W.projects).map((p) => ({
@@ -248,7 +277,12 @@ function buildMasterMarkdown(data) {
   if (where) L.push(where, "");
   const contact = [P.email && `E-mail: ${P.email}`, P.phone && `Phone: ${P.phone}`, P.linkedin && `[${bare(P.linkedin)}](${P.linkedin})`].filter(Boolean);
   if (contact.length) L.push(contact.join(" · "), "");
-  L.push("## Summary", "", list(data.summary).join("\n\n"), "");
+  L.push("## Summary", "", list(data.summary).map(paragraphText).join("\n\n"), "");
+  if (list(data.highlights).length) {
+    L.push("## Highlights", "");
+    for (const h of data.highlights) L.push(`- **${h.stat}** ${h.label ?? ""}`.trimEnd());
+    L.push("");
+  }
   if (list(data.engagements).length) {
     L.push("## Selected engagements", "");
     for (const e of data.engagements) L.push(`- **${e.title} (${e.period}):** ${e.text}`);
@@ -304,7 +338,7 @@ function cvHtml(data, profile, { photo = false, fontPt = 9.1, dir, fontsDir = FO
     photoTag = `<div class="ph"><img alt="${esc(P.name)}" src="data:image/png;base64,${b64(photoFile)}"></div>`;
   }
   const hidden = new Set(profile.hide_roles || []);
-  const summary = profile.summary ? profile.summary.replace(/\s+/g, " ").trim() : list(data.summary).join(" ");
+  const summary = profile.summary ? profile.summary.replace(/\s+/g, " ").trim() : summaryFor(data, "cv").join(" ");
   const parts = {};
   parts.summary = `<h2>Summary</h2><p>${rich(summary)}</p>`;
   const engIds = profile.engagements || list(data.engagements).map((e) => e.id);

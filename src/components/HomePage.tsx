@@ -11,6 +11,8 @@ import HackathonsSection from "@/components/section/hackathons-section";
 import PhotosSection from "@/components/section/photos-section";
 import ProjectsSection from "@/components/section/projects-section";
 import WorkSection from "@/components/section/work-section";
+import HighlightsSection from "@/components/section/highlights-section";
+import WorkedWithSection from "@/components/section/worked-with-section";
 import SectionHeading from "@/components/section-heading";
 import EmailButton from "@/components/email-button";
 import { Icons } from "@/components/icons";
@@ -20,16 +22,42 @@ const BLUR_FADE_DELAY = 0.04;
 const heroButton = "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium transition-colors cursor-pointer";
 
 const sectionComponents: Record<string, React.ReactNode> = {
+  highlights: (
+    <section id="highlights">
+      <BlurFade delay={BLUR_FADE_DELAY * 2.5}>
+        <HighlightsSection />
+      </BlurFade>
+    </section>
+  ),
   about: (
     <section id="about">
       <div className="flex min-h-0 flex-col gap-y-6">
         <SectionHeading title={DATA.sections.about.heading} delay={BLUR_FADE_DELAY * 3} />
         <BlurFade delay={BLUR_FADE_DELAY * 4}>
-          <div className="prose max-w-2xl text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
-            <Markdown urlTransform={(href) => url(defaultUrlTransform(href))}>{DATA.summary}</Markdown>
+          <div className="flex flex-col gap-5">
+            {DATA.summary.map((paragraph, i) => (
+              <div
+                key={i}
+                className={
+                  i === 0
+                    ? "prose max-w-4xl text-pretty font-sans dark:prose-invert prose-p:text-xl prose-p:leading-normal prose-p:text-foreground sm:prose-p:text-2xl"
+                    : "prose max-w-3xl text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert sm:prose-p:text-lg"
+                }
+              >
+                <Markdown urlTransform={(href) => url(defaultUrlTransform(href))}>{paragraph}</Markdown>
+              </div>
+            ))}
           </div>
         </BlurFade>
       </div>
+    </section>
+  ),
+  // Visually part of About, so it moves up into the gap between the sections.
+  worked_with: (
+    <section id="worked-with" className="-mt-6 sm:-mt-8">
+      <BlurFade delay={BLUR_FADE_DELAY * 4.5}>
+        <WorkedWithSection />
+      </BlurFade>
     </section>
   ),
   engagements: (
