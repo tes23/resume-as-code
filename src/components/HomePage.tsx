@@ -11,6 +11,7 @@ import HackathonsSection from "@/components/section/hackathons-section";
 import PhotosSection from "@/components/section/photos-section";
 import ProjectsSection from "@/components/section/projects-section";
 import WorkSection from "@/components/section/work-section";
+import SectionHeading from "@/components/section-heading";
 import { ArrowUpRight } from "lucide-react";
 
 const BLUR_FADE_DELAY = 0.04;
@@ -18,12 +19,10 @@ const BLUR_FADE_DELAY = 0.04;
 const sectionComponents: Record<string, React.ReactNode> = {
   about: (
     <section id="about">
-      <div className="flex min-h-0 flex-col gap-y-4">
-        <BlurFade delay={BLUR_FADE_DELAY * 3}>
-          <h2 className="text-xl font-bold">{DATA.sections.about.heading}</h2>
-        </BlurFade>
+      <div className="flex min-h-0 flex-col gap-y-6">
+        <SectionHeading title={DATA.sections.about.heading} delay={BLUR_FADE_DELAY * 3} />
         <BlurFade delay={BLUR_FADE_DELAY * 4}>
-          <div className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
+          <div className="prose max-w-2xl text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
             <Markdown urlTransform={(href) => url(defaultUrlTransform(href))}>{DATA.summary}</Markdown>
           </div>
         </BlurFade>
@@ -32,10 +31,8 @@ const sectionComponents: Record<string, React.ReactNode> = {
   ),
   engagements: (
     <section id="engagements">
-      <div className="flex min-h-0 flex-col gap-y-4">
-        <BlurFade delay={BLUR_FADE_DELAY * 4.5}>
-          <h2 className="text-xl font-bold">{DATA.sections.engagements.heading}</h2>
-        </BlurFade>
+      <div className="flex min-h-0 flex-col gap-y-6">
+        <SectionHeading title={DATA.sections.engagements.heading} delay={BLUR_FADE_DELAY * 4.5} />
         <BlurFade delay={BLUR_FADE_DELAY * 5}>
           <EngagementsSection />
         </BlurFade>
@@ -45,9 +42,7 @@ const sectionComponents: Record<string, React.ReactNode> = {
   work: (
     <section id="work">
       <div className="flex min-h-0 flex-col gap-y-6">
-        <BlurFade delay={BLUR_FADE_DELAY * 5}>
-          <h2 className="text-xl font-bold">{DATA.sections.work.heading}</h2>
-        </BlurFade>
+        <SectionHeading title={DATA.sections.work.heading} delay={BLUR_FADE_DELAY * 5} />
         <BlurFade delay={BLUR_FADE_DELAY * 6}>
           <WorkSection />
         </BlurFade>
@@ -57,9 +52,7 @@ const sectionComponents: Record<string, React.ReactNode> = {
   education: (
     <section id="education">
       <div className="flex min-h-0 flex-col gap-y-6">
-        <BlurFade delay={BLUR_FADE_DELAY * 7}>
-          <h2 className="text-xl font-bold">{DATA.sections.education.heading}</h2>
-        </BlurFade>
+        <SectionHeading title={DATA.sections.education.heading} delay={BLUR_FADE_DELAY * 7} />
         <div className="flex flex-col gap-8">
           {DATA.education.map((education, index) => (
             <BlurFade key={education.school} delay={BLUR_FADE_DELAY * 8 + index * 0.05}>
@@ -99,10 +92,8 @@ const sectionComponents: Record<string, React.ReactNode> = {
   ),
   skills: (
     <section id="skills">
-      <div className="flex min-h-0 flex-col gap-y-4">
-        <BlurFade delay={BLUR_FADE_DELAY * 9}>
-          <h2 className="text-xl font-bold">{DATA.sections.skills.heading}</h2>
-        </BlurFade>
+      <div className="flex min-h-0 flex-col gap-y-6">
+        <SectionHeading title={DATA.sections.skills.heading} delay={BLUR_FADE_DELAY * 9} />
         <div className="flex flex-wrap gap-2">
           {DATA.skills.map((skill, id) => (
             <BlurFade key={skill.name} delay={BLUR_FADE_DELAY * 10 + id * 0.05}>
@@ -157,9 +148,9 @@ export default function HomePage() {
     .map(([key]) => key);
 
   return (
-    <main className="min-h-dvh flex flex-col gap-14 relative">
+    <main className="min-h-dvh flex flex-col gap-16 sm:gap-20 relative">
       <section id="hero">
-        <div className="mx-auto w-full max-w-2xl space-y-8">
+        <div className="w-full space-y-8">
           <div className="gap-2 gap-y-6 flex flex-col md:flex-row justify-between">
             <div className="gap-2 flex flex-col order-2 md:order-1">
               <BlurFadeText
