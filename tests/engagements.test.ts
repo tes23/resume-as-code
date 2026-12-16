@@ -8,17 +8,19 @@ const cvBuild = require("../scripts/build-cv.cjs");
 const EXAMPLE = join(resolve(import.meta.dirname, ".."), "cv", "example");
 
 const base = { person: { name: "T" } };
+// The example data without website.engagements, so every engagement with site.stat becomes a card.
+const allCards = (data: { website?: object }) => ({ ...data, website: { ...data.website, engagements: undefined } });
 
 test("engagements without a site block give no website cards", () => {
   const { data } = cvBuild.loadCv(EXAMPLE);
-  const plain = { ...data, engagements: data.engagements.map(({ site, ...e }: { site?: unknown }) => e) };
+  const plain = { ...allCards(data), engagements: data.engagements.map(({ site, ...e }: { site?: unknown }) => e) };
   assert.deepEqual(cvBuild.buildSiteData(plain, { dir: EXAMPLE }).engagements, []);
   assert.deepEqual(cvBuild.buildSiteData(base, { dir: EXAMPLE }).engagements, []);
 });
 
-test("the example shows every engagement as a card, one of them ongoing", () => {
+test("without website.engagements the example shows every engagement as a card, one of them ongoing", () => {
   const { data } = cvBuild.loadCv(EXAMPLE);
-  const eng = cvBuild.buildSiteData(data, { dir: EXAMPLE }).engagements;
+  const eng = cvBuild.buildSiteData(allCards(data), { dir: EXAMPLE }).engagements;
   assert.equal(eng.length, data.engagements.length);
   assert.ok(eng.every((e: { stat: string; statLabel: string; org: string }) => e.stat && e.statLabel && e.org));
   assert.equal(eng.filter((e: { to: string }) => e.to === "present").length, 1);
@@ -49,4 +51,10 @@ test("site.name and site.org override the title split", () => {
   const [e] = cvBuild.buildSiteData(data, { dir: EXAMPLE }).engagements;
   assert.equal(e.name, "Short");
   assert.equal(e.org, "Org");
+});
+
+test("the example picks and orders its cards with website.engagements", () => {
+  const { data } = cvBuild.loadCv(EXAMPLE);
+  const eng = cvBuild.buildSiteData(data, { dir: EXAMPLE }).engagements;
+  assert.deepEqual(eng.map((e: { id: string }) => e.id), data.website.engagements);
 });

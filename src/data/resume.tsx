@@ -53,6 +53,10 @@ const linkIcon = (type: string) =>
 const P = cv.person;
 const W = cv.website;
 
+// Position of a section in website.sections, and whether it is listed and has content.
+const order = (key: string) => W.sections.indexOf(key);
+const shown = (key: string, hasContent: boolean) => order(key) >= 0 && hasContent;
+
 const social: Record<string, { name: string; url: string; icon: Icon; navbar: boolean }> = {};
 for (const s of W.social) social[s.name] = { ...s, icon: SOCIAL_ICONS[s.name] ?? Icons.globe };
 if (P.linkedin) social.LinkedIn = { name: "LinkedIn", url: P.linkedin, icon: Icons.linkedin, navbar: true };
@@ -72,30 +76,36 @@ export const DATA = {
   // The card drawn by the build (or person.og_image), else the generic image in public/.
   ogImage: cv.person.ogImage || "/og_image.png",
   blog: W.blog,
-  // A section is shown only when it has content.
+  // Order and choice come from website.sections in cv.yaml (see SITE_SECTIONS in scripts/build-cv.cjs).
+  // A listed section is shown only when it has content.
   sections: {
-    about: { order: 1, enabled: cv.summary.length > 0, heading: "About" },
-    // Between About and Experience. Shown only when engagements have a `site:` block in cv.yaml.
-    engagements: { order: 1.5, enabled: cv.engagements.length > 0, heading: "Selected engagements" },
-    work: { order: 2, enabled: cv.work.length > 0, heading: "Experience", presentLabel: "Present" },
-    education: { order: 3, enabled: cv.education.length > 0, heading: "Education & certifications" },
-    skills: { order: 4, enabled: cv.skillBadges.length + cv.skillGroups.length > 0, heading: "Skills" },
+    about: { order: order("about"), enabled: shown("about", cv.summary.length > 0), heading: "About" },
+    // Engagement cards need `site.stat` in cv.yaml; website.engagements picks and orders them.
+    engagements: {
+      order: order("engagements"),
+      enabled: shown("engagements", cv.engagements.length > 0),
+      heading: "Selected engagements",
+      detailsLabel: "Details",
+    },
+    work: { order: order("experience"), enabled: shown("experience", cv.work.length > 0), heading: "Experience", presentLabel: "Present" },
+    education: { order: order("education"), enabled: shown("education", cv.education.length > 0), heading: "Education & certifications" },
+    skills: { order: order("skills"), enabled: shown("skills", cv.skillBadges.length + cv.skillGroups.length > 0), heading: "Skills" },
     projects: {
-      order: 5,
-      enabled: W.projects.length > 0,
+      order: order("projects"),
+      enabled: shown("projects", W.projects.length > 0),
       heading: "Check out my latest work",
       text: "A few things I have built outside my day job.",
     },
-    photos: { order: 6, enabled: W.photos.items.length > 0, heading: W.photos.heading || "Photos" },
+    photos: { order: order("photos"), enabled: shown("photos", W.photos.items.length > 0), heading: W.photos.heading || "Photos" },
     hackathons: {
-      order: 7,
-      enabled: W.hackathons.items.length > 0,
+      order: order("hackathons"),
+      enabled: shown("hackathons", W.hackathons.items.length > 0),
       heading: W.hackathons.heading || "Hackathons",
       text: W.hackathons.text,
     },
     contact: {
-      order: 8,
-      enabled: Boolean(P.contactText || P.emailCode || P.linkedin),
+      order: order("contact"),
+      enabled: shown("contact", Boolean(P.contactText || P.emailCode || P.linkedin)),
       heading: "Get in touch",
       text: P.contactText,
       emailLabel: "Email me",
