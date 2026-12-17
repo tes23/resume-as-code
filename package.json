@@ -21,6 +21,7 @@
     "astro": "astro",
     "test": "node --test \"tests/**/*.test.ts\"",
     "check:dist": "node scripts/check-dist.mjs",
+    "docs:images": "node scripts/readme-images.mjs",
     "check:leaks": "sh scripts/check-leaks.sh --all",
     "check:leaks:history": "sh scripts/check-leaks.sh --history",
     "hooks:install": "sh scripts/install-hooks.sh"

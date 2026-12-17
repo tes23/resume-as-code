@@ -33,7 +33,7 @@ The example shows Elena Everhart, a fictional person. Every name, company and li
       <br>
       <b>🌐 A personal website</b>
       <br>
-      Light and dark mode, mobile ready, optional blog, Open Graph tags and a sitemap. Free hosting on GitHub Pages.
+      Key numbers, a logo strip, engagement cards, an experience list that opens on click and a contact block. Light and dark, mobile ready, free hosting on GitHub Pages.
       <br><br>
     </td>
     <td valign="top" width="33%">
@@ -110,7 +110,27 @@ pnpm cv                        # rebuild the website data and the PDFs
 
 The Elena example was made with `CV_DIR=cv/example pnpm avatar --force-example --mirror-pdf --zoom 1.23 --crop-top=-0.015`. All options and a step-by-step example are in [scripts/hairpop/README.md](scripts/hairpop/README.md).
 
-## Light, dark and mobile
+## The website
+
+<p align="center">
+  <img src="docs/website.jpg" alt="The example home page with the hero, the key numbers and the About section, next to the Experience section with one role opened" width="100%">
+</p>
+
+The home page is built from `cv.yaml`, one section at a time. `website.sections` picks and orders the sections, the same way `sections` in a profile does for a PDF. A section without data is hidden.
+
+| Section | What it shows | Where it comes from |
+| --- | --- | --- |
+| Hero | Name, a line or two of text, an availability badge, "Get in touch" and LinkedIn buttons | `person` |
+| Highlights | A strip of big numbers | `highlights` |
+| About | The summary, the first paragraph larger | `summary` (a paragraph with `site: false` stays off the website) |
+| Worked with | A moving strip of company logos in their own colours | `website.worked_with`, or the companies of `experience` |
+| Selected engagements | Cards with a big number; "Details" opens the full text | `engagements` with `site.stat`, picked and ordered by `website.engagements` |
+| Experience | One block per company; every role opens to show its bullets and tech | `experience` |
+| Skills and education | Side by side; skill groups as chips or lines of text | `skills`, `website.skill_chips`, `education`, `certifications` |
+| Projects, photos, hackathons | Optional extras | `website.projects`, `website.photos`, `website.hackathons` |
+| Contact | "Email me" and LinkedIn buttons, and a link to request the CV | `person.contact_text`, `email`, `linkedin` |
+
+The website shows only what it needs. The e-mail address is stored encoded and put together only when a visitor clicks, so robots cannot harvest it from the HTML or the JavaScript. The phone number stays in the PDFs, so there is no CV download: visitors ask for the CV by e-mail instead. `website.logos: false` replaces every logo with initials in one step. The full field reference is in [cv/README.md](cv/README.md).
 
 <p align="center">
   <img src="docs/themes.jpg" alt="The example website in light mode, dark mode and on a phone in both" width="100%">
@@ -205,6 +225,7 @@ author: "Your name"     # optional
 | `pnpm avatar <photo>` | Make the hair pop-out photo for the website and the PDFs from one photo (needs Python 3.9+) |
 | `pnpm test` | Run the unit tests |
 | `pnpm check:dist` | Check the internal links in `dist/` |
+| `pnpm docs:images` | Build the example and render the README images in `docs/` from it (replaces `dist/`: run `pnpm build` before you deploy) |
 | `pnpm check:leaks` | Check the working tree for private words |
 | `pnpm check:leaks:history` | Check every commit on branches, tags and remote branches |
 | `pnpm hooks:install` | Install the leak check git hooks |
@@ -261,7 +282,8 @@ scripts/
 ├── cv-vault.cjs          encrypted backup and restore
 ├── check-leaks.sh        private word check
 ├── install-hooks.sh      git hooks for the leak check
-└── check-dist.mjs        link check for the built site
+├── check-dist.mjs        link check for the built site
+└── readme-images.mjs     README images from the example site (pnpm docs:images)
 src/
 ├── data/                 resume.tsx (maps the generated data), config.ts, cv-types.ts
 ├── components/           UI components
@@ -271,7 +293,7 @@ src/
 ├── lib/                  url(), pagination and blog helpers
 └── pages/                home page, blog list and posts
 tests/                    unit tests (node --test)
-docs/                     README images
+docs/                     README images, made by pnpm docs:images
 ```
 
 </details>
